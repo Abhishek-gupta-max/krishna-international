@@ -42,6 +42,7 @@ import { LogoComponent } from '../../../shared/components/logo/logo.component';
               </button>
             </div>
             <app-field-error [control]="form.controls.password" label="Password" />
+            <a routerLink="/admin/forgot-password" class="login__forgot">Forgot password?</a>
           </div>
           <button type="submit" class="btn btn--block btn--lg" [disabled]="loading()">
             @if (loading()) {
@@ -64,6 +65,7 @@ import { LogoComponent } from '../../../shared/components/logo/logo.component';
     .login__sub { margin-bottom: 24px; font-size: var(--fs-sm); color: var(--grey-500); }
     .login .alert { margin-bottom: 18px; }
     .login__back { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--grey-600); text-decoration: none; }
+    .login__forgot { justify-self: end; font-size: var(--fs-sm); }
     .pass { position: relative; }
     .pass .input { padding-right: 48px; }
     .pass__toggle { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); display: inline-flex; padding: 10px; border: 0; background: none; color: var(--grey-500); cursor: pointer; }
@@ -87,6 +89,7 @@ export class LoginComponent implements OnInit {
 
   ngOnInit(): void {
     if (this.route.snapshot.queryParamMap.get('expired')) this.notice.set('Your session has ended. Please sign in again.');
+    if (this.route.snapshot.queryParamMap.get('reset')) this.notice.set('Your password has been changed. Please sign in with your new password.');
   }
 
   submit(): void {

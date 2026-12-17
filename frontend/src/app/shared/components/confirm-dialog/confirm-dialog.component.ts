@@ -19,7 +19,7 @@ import { ConfirmService } from './confirm.service';
   `,
   styles: `
     .dialog { width: min(440px, calc(100vw - 32px)); padding: 24px; border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
-    .dialog::backdrop { background: rgba(6, 20, 39, .45); }
+    .dialog::backdrop { background: rgba(6, 30, 66, .45); }
     .dialog h2 { font-family: var(--font-sans); font-size: 1.125rem; margin-bottom: 8px; }
     .dialog p { color: var(--grey-600); font-size: var(--fs-sm); }
     .dialog__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 20px; }

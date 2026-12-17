@@ -1,4 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { Job } from '../../core/models/domain.models';
+import { PublicApiService } from '../../core/services/public-api.service';
+import { JobCardComponent } from '../../shared/components/job-card/job-card.component';
 import { RouterLink } from '@angular/router';
 import { PROCESS_ICONS, PROCESS_STEPS, SECTORS, SERVICE_ICONS, SERVICES, WHY_CHOOSE_US, WHY_ICONS } from '../../core/models/reference-data';
 import { SettingsService } from '../../core/services/settings.service';
@@ -19,13 +22,22 @@ const SLIDE_INTERVAL_MS = 6000;
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [RouterLink, IconComponent, RcNumberComponent, CertificateViewerComponent, RevealDirective],
+  imports: [RouterLink, IconComponent, RcNumberComponent, CertificateViewerComponent, RevealDirective, JobCardComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
 })
 export class HomeComponent implements OnInit {
   protected readonly site = inject(SettingsService);
+  private readonly api = inject(PublicApiService);
+
+  // ---- Current / Upcoming Hiring (from the admin panel) ----
+  protected readonly hiringCurrent = signal<Job[]>([]);
+  protected readonly hiringUpcoming = signal<Job[]>([]);
+  /** Countries that currently have published jobs (never a hard-coded list). */
+  protected readonly hiringCountries = computed(() =>
+    [...new Set([...this.hiringCurrent(), ...this.hiringUpcoming()].map((j) => j.country))].sort()
+  );
 
   protected readonly services = SERVICES;
   protected readonly sectors = SECTORS;
@@ -50,6 +62,15 @@ export class HomeComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.api.hiring().subscribe({
+      next: (h) => {
+        this.hiringCurrent.set(h.current.slice(0, 3));
+        this.hiringUpcoming.set(h.upcoming.slice(0, 3));
+      },
+      error: () => {
+        /* section stays hidden if the API is unavailable */
+      },
+    });
     // No autoplay when the visitor prefers reduced motion; arrows and dots still work.
     if (!this.reduceMotion) this.start();
   }

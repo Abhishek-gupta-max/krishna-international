@@ -5,9 +5,12 @@
  * plus mappers that convert MySQL rows into API-facing objects.
  */
 
-const JOB_STATUS = ['draft', 'published', 'closed'];
+/** Hiring statuses: 'current' = Current Hiring, 'upcoming' = Upcoming Hiring. */
+const JOB_STATUS = ['draft', 'current', 'upcoming', 'closed'];
+const GENDER_CRITERIA = ['any', 'male', 'female'];
+const GENDERS = ['male', 'female', 'other'];
 const EMPLOYMENT_TYPES = ['full_time', 'contract', 'part_time'];
-const APPLICATION_STATUS = ['new', 'reviewed', 'shortlisted', 'rejected', 'hired'];
+const APPLICATION_STATUS = ['pending', 'under_review', 'shortlisted', 'selected', 'rejected'];
 const EMPLOYER_ENQUIRY_STATUS = ['new', 'in_progress', 'closed'];
 const CONTACT_STATUS = ['new', 'read', 'replied', 'archived'];
 const GALLERY_CATEGORIES = ['recruitment', 'workforce', 'events', 'office'];
@@ -16,29 +19,68 @@ const ADMIN_ROLES = ['super_admin', 'admin', 'editor'];
 const bool = (v) => v === 1 || v === true;
 const num = (v) => (v === null || v === undefined ? null : Number(v));
 
-function mapJob(row, { admin = false } = {}) {
+/** Effective hiring status: an upcoming job set to auto-open becomes current on its expected hiring date. */
+function effectiveStatus(row) {
+  if (row.status === 'upcoming' && bool(row.auto_open) && row.expected_hiring_date) {
+    const d = new Date(row.expected_hiring_date);
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
+    if (!Number.isNaN(d.getTime()) && d <= today) return 'current';
+  }
+  return row.status;
+}
+
+function mapEligibility(rows) {
+  return (rows || []).map((r) => ({ label: r.label, value: r.value }));
+}
+
+function mapJob(row, { admin = false, eligibility } = {}) {
   if (!row) return null;
   const job = {
     id: row.id,
     slug: row.slug,
     title: row.title,
+    employerName: row.employer_name,
     country: row.country,
     city: row.city,
     industry: row.industry,
+    category: row.category,
     employmentType: row.employment_type,
     experience: row.experience,
+    experienceMin: num(row.experience_min),
+    qualification: row.qualification,
+    skills: row.skills,
+    ageCriteria: row.age_criteria,
+    genderCriteria: row.gender_criteria,
+    languages: row.languages,
+    documents: row.documents,
+    passportRequired: bool(row.passport_required),
     salary: row.salary,
+    currency: row.currency,
     vacancies: num(row.vacancies),
     description: row.description,
     requirements: row.requirements,
     benefits: row.benefits,
+    accommodation: row.accommodation,
+    food: row.food,
+    workingHours: row.working_hours,
+    contractDuration: row.contract_duration,
+    hiringStatus: effectiveStatus(row),
     isFeatured: bool(row.is_featured),
     applicationDeadline: row.application_deadline,
+    jobStartDate: row.job_start_date,
+    jobEndDate: row.job_end_date,
+    expectedHiringDate: row.expected_hiring_date,
+    imageUrl: row.image_path ? `/uploads/jobs/${row.image_path}` : null,
+    instructions: row.instructions,
     publishedAt: row.published_at,
   };
+  if (eligibility) job.eligibility = mapEligibility(eligibility);
   if (admin) {
     Object.assign(job, {
       status: row.status,
+      isActive: bool(row.is_active),
+      autoOpen: bool(row.auto_open),
       applicationsCount: num(row.applications_count) ?? 0,
       createdAt: row.created_at,
       updatedAt: row.updated_at,
@@ -53,16 +95,22 @@ function mapCandidate(row) {
     id: row.candidate_id ?? row.id,
     fullName: row.full_name,
     mobile: row.mobile,
+    whatsapp: row.whatsapp,
     email: row.email,
+    dateOfBirth: row.date_of_birth,
+    gender: row.gender,
     qualification: row.qualification,
     experienceYears: num(row.experience_years),
     currentLocation: row.current_location,
+    currentCountry: row.current_country,
     preferredCountry: row.preferred_country,
     preferredCategory: row.preferred_category,
     passportAvailable: row.passport_available === null ? null : bool(row.passport_available),
     hasCv: Boolean(row.cv_path),
     cvOriginalName: row.cv_original_name,
     cvSize: num(row.cv_size),
+    hasPassport: Boolean(row.passport_path),
+    passportOriginalName: row.passport_original_name,
   };
 }
 
@@ -143,6 +191,8 @@ function mapAdmin(row) {
 
 module.exports = {
   JOB_STATUS,
+  GENDER_CRITERIA,
+  GENDERS,
   EMPLOYMENT_TYPES,
   APPLICATION_STATUS,
   EMPLOYER_ENQUIRY_STATUS,

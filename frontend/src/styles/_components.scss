@@ -47,7 +47,7 @@
   // (.reveal.is-visible also sets transform, so match its specificity and win by order)
   &:hover,
   &.reveal.is-visible:hover {
-    border-color: rgba(176, 141, 87, 0.35);
+    border-color: rgba(245, 185, 0, 0.35);
     box-shadow: var(--shadow-lg);
     transform: translateY(-4px);
   }
@@ -72,7 +72,7 @@
 
   svg { width: 14px; height: 14px; }
 
-  &--gold { background: var(--gold-100); color: #6d5226; }
+  &--gold { background: var(--gold-100); color: #6b5200; }
 }
 
 .badge {
@@ -87,11 +87,15 @@
   background: var(--grey-100);
   color: var(--grey-600);
 
-  &--new, &--published, &--active { background: var(--color-info-bg); color: var(--color-info); }
+  &--new, &--published, &--active, &--pending { background: var(--color-info-bg); color: var(--color-info); }
+  &--current { background: var(--teal-100); color: var(--teal-600); }
+  &--upcoming { background: var(--gold-100); color: var(--gold-600); }
+  &--selected { background: var(--color-success-bg); color: var(--color-success); }
+  &--under_review { background: var(--color-warning-bg); color: var(--color-warning); }
   &--success, &--hired, &--replied, &--closed-good { background: var(--color-success-bg); color: var(--color-success); }
   &--shortlisted, &--in_progress, &--reviewed, &--read { background: var(--color-warning-bg); color: var(--color-warning); }
   &--rejected, &--closed, &--archived { background: var(--grey-100); color: var(--grey-600); }
-  &--draft { background: var(--gold-100); color: #6d5226; }
+  &--draft { background: var(--gold-100); color: #6b5200; }
 }
 
 // ---------- Check list ----------
@@ -114,8 +118,8 @@
       top: 0.45em;
       width: 12px;
       height: 7px;
-      border-left: 2px solid var(--gold-600);
-      border-bottom: 2px solid var(--gold-600);
+      border-left: 2px solid var(--teal-500);
+      border-bottom: 2px solid var(--teal-500);
       transform: rotate(-45deg);
     }
   }

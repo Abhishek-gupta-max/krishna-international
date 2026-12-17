@@ -170,8 +170,8 @@ import { RcNumberComponent } from '../rc-number/rc-number.component';
     .footer::after {
       content: ''; position: absolute; inset: 0; z-index: -1;
       background:
-        linear-gradient(90deg, rgba(6,20,39,.55) 0%, rgba(6,20,39,.15) 60%, rgba(6,20,39,.35) 100%),
-        linear-gradient(180deg, rgba(11,37,69,.55) 0%, rgba(6,20,39,.84) 38%, rgba(6,20,39,.95) 70%, rgba(6,20,39,.98) 100%);
+        linear-gradient(90deg, rgba(6, 30, 66,.55) 0%, rgba(6, 30, 66,.15) 60%, rgba(6, 30, 66,.35) 100%),
+        linear-gradient(180deg, rgba(9, 43, 92,.55) 0%, rgba(6, 30, 66,.84) 38%, rgba(6, 30, 66,.95) 70%, rgba(6, 30, 66,.98) 100%);
     }
     .footer::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--gold-500), var(--gold-300) 40%, transparent); }
 
@@ -180,7 +180,7 @@ import { RcNumberComponent } from '../rc-number/rc-number.component';
       display: grid; gap: var(--sp-5); align-items: center;
       margin-top: clamp(2.5rem, 2rem + 2vw, 3.5rem);
       padding: clamp(1.5rem, 1rem + 2vw, 2.25rem) clamp(1.25rem, .75rem + 2vw, 2.5rem);
-      border: 1px solid rgba(216,196,160,.22); border-radius: var(--radius-lg);
+      border: 1px solid rgba(255, 214, 102,.22); border-radius: var(--radius-lg);
       background: linear-gradient(120deg, rgba(255,255,255,.08), rgba(255,255,255,.02));
       backdrop-filter: blur(8px);
       box-shadow: 0 24px 48px -24px rgba(0,0,0,.5);
@@ -221,8 +221,8 @@ import { RcNumberComponent } from '../rc-number/rc-number.component';
     .footer__about p { margin: var(--sp-5) 0 var(--sp-5); max-width: 380px; line-height: 1.75; }
     .footer__reg {
       display: inline-flex; align-items: flex-start; gap: var(--sp-2); max-width: 100%;
-      padding: 8px 14px; border: 1px solid rgba(216,196,160,.25); border-radius: var(--radius-pill);
-      background: rgba(176,141,87,.1); font-size: var(--fs-xs); color: var(--gold-300);
+      padding: 8px 14px; border: 1px solid rgba(255, 214, 102,.25); border-radius: var(--radius-pill);
+      background: rgba(245, 185, 0,.1); font-size: var(--fs-xs); color: var(--gold-300);
     }
     .footer__reg span { overflow-wrap: anywhere; }
     .footer .footer__cert { display: flex; align-items: center; gap: 6px; margin-top: var(--sp-3); font-size: var(--fs-xs); font-weight: 600; color: var(--gold-300); }
@@ -257,7 +257,7 @@ import { RcNumberComponent } from '../rc-number/rc-number.component';
     .footer__contact li > div { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
     .footer__icon {
       display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px;
-      border: 1px solid rgba(216,196,160,.2); border-radius: 10px; background: rgba(176,141,87,.12); color: var(--gold-300);
+      border: 1px solid rgba(255, 214, 102,.2); border-radius: 10px; background: rgba(245, 185, 0,.12); color: var(--gold-300);
     }
     .footer__icon--wa { border-color: rgba(37,211,102,.25); background: rgba(31,143,78,.2); color: #5fd28f; }
     .footer__label { margin-bottom: 1px; font-size: .6875rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.5); }

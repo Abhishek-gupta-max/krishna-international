@@ -48,6 +48,20 @@ const env = {
   },
 
   logLevel: process.env.LOG_LEVEL || 'info',
+
+  /** Public website address, used in password-reset links. */
+  appUrl: (process.env.APP_URL || 'http://localhost:4200').replace(/\/$/, ''),
+
+  /** Outgoing email (password reset). Leave SMTP_HOST empty to disable sending. */
+  smtp: {
+    host: process.env.SMTP_HOST || '',
+    port: toInt(process.env.SMTP_PORT, 587),
+    secure: toBool(process.env.SMTP_SECURE),
+    user: process.env.SMTP_USER || '',
+    pass: process.env.SMTP_PASS || '',
+    from: process.env.SMTP_FROM || '',
+  },
+  passwordResetMinutes: toInt(process.env.PASSWORD_RESET_MINUTES, 30),
 };
 
 if (!env.jwt.secret || env.jwt.secret.length < 32) {

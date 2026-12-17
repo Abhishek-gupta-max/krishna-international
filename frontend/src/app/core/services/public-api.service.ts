@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiResponse, Paged } from '../models/api.models';
-import { Job, JobFilters } from '../models/domain.models';
+import { HiringLists, Job, JobFilters } from '../models/domain.models';
 import { API, toFormData, toPaged, toParams, unwrap } from './api.utils';
 
 export interface JobQuery {
@@ -11,16 +11,24 @@ export interface JobQuery {
   search?: string;
   country?: string;
   industry?: string;
+  category?: string;
+  /** Visitor's years of experience: shows jobs needing at most this much. */
+  experience?: number | '';
+  status?: 'current' | 'upcoming' | '';
   featured?: boolean;
 }
 
 export interface CandidatePayload {
   fullName: string;
   mobile: string;
+  whatsapp?: string | null;
   email: string;
+  dateOfBirth?: string | null;
+  gender?: 'male' | 'female' | 'other' | '' | null;
   qualification: string;
   experienceYears: number;
   currentLocation?: string | null;
+  currentCountry?: string | null;
   preferredCountry: string;
   preferredCategory: string;
   passportAvailable?: boolean | null;
@@ -58,6 +66,11 @@ export class PublicApiService {
     return this.http.get<ApiResponse<Job[]>>(`${API}/jobs`, { params: toParams({ ...query }) }).pipe(toPaged());
   }
 
+  /** Current Hiring and Upcoming Hiring lists (popups and home page). */
+  hiring(): Observable<HiringLists> {
+    return this.http.get<ApiResponse<HiringLists>>(`${API}/jobs/hiring`).pipe(unwrap());
+  }
+
   jobFilters(): Observable<JobFilters> {
     return this.http.get<ApiResponse<JobFilters>>(`${API}/jobs/filters`).pipe(unwrap());
   }
@@ -66,8 +79,11 @@ export class PublicApiService {
     return this.http.get<ApiResponse<Job>>(`${API}/jobs/${encodeURIComponent(slug)}`).pipe(unwrap());
   }
 
-  submitApplication(payload: CandidatePayload, cv: File | null): Observable<ApiResponse<{ applicationId: number }>> {
-    const body = toFormData({ ...payload }, { field: 'cv', file: cv });
+  submitApplication(payload: CandidatePayload, cv: File | null, passport: File | null = null): Observable<ApiResponse<{ applicationId: number }>> {
+    const body = toFormData({ ...payload }, [
+      { field: 'cv', file: cv },
+      { field: 'passport', file: passport },
+    ]);
     return this.http.post<ApiResponse<{ applicationId: number }>>(`${API}/applications`, body);
   }
 

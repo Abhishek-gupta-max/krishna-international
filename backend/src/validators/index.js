@@ -38,26 +38,73 @@ const changePassword = Joi.object({
     }),
 });
 
+const newPassword = Joi.string()
+  .min(10)
+  .max(128)
+  .pattern(/[A-Za-z]/)
+  .pattern(/[0-9]/)
+  .required()
+  .messages({
+    'string.min': 'New password must be at least 10 characters',
+    'string.pattern.base': 'New password must contain letters and numbers',
+  });
+const forgotPassword = Joi.object({ email: email.required() });
+const resetPassword = Joi.object({
+  token: Joi.string().hex().length(64).required().messages({ 'string.length': 'Invalid reset link', 'string.hex': 'Invalid reset link' }),
+  newPassword,
+});
+
 // ---------- Jobs ----------
+const optionalDate = Joi.date().iso().allow(null, '').empty('').default(null);
 const jobBody = {
   title: text(150).min(3).required(),
+  employerName: optionalText(150),
   country: text(80).required(),
   city: optionalText(80),
   industry: text(80).required(),
+  category: optionalText(80),
   employmentType: Joi.string().valid(...M.EMPLOYMENT_TYPES).default('contract'),
   experience: text(80).required(),
+  experienceMin: Joi.number().integer().min(0).max(40).allow(null, '').empty('').default(null),
+  qualification: optionalText(150),
+  skills: optionalText(3000),
+  ageCriteria: optionalText(80),
+  genderCriteria: Joi.string().valid(...M.GENDER_CRITERIA).allow(null, '').empty('').default(null),
+  languages: optionalText(200),
+  documents: optionalText(3000),
+  passportRequired: Joi.boolean().default(false),
   salary: optionalText(120),
+  currency: optionalText(10),
   vacancies: Joi.number().integer().min(1).max(10000).allow(null, '').empty('').default(null),
   description: text(10000).min(20).required(),
   requirements: text(10000).min(5).required(),
   benefits: optionalText(5000),
+  accommodation: optionalText(255),
+  food: optionalText(255),
+  workingHours: optionalText(120),
+  contractDuration: optionalText(120),
   status: Joi.string().valid(...M.JOB_STATUS).default('draft'),
+  isActive: Joi.boolean().default(true),
   isFeatured: Joi.boolean().default(false),
-  applicationDeadline: Joi.date().iso().allow(null, '').empty('').default(null),
+  applicationDeadline: optionalDate,
+  jobStartDate: optionalDate,
+  jobEndDate: optionalDate.when('jobStartDate', {
+    is: Joi.date().required(),
+    then: Joi.date().iso().min(Joi.ref('jobStartDate')).allow(null, '').empty('').default(null)
+      .messages({ 'date.min': 'Job end date must be after the start date' }),
+  }),
+  expectedHiringDate: optionalDate,
+  autoOpen: Joi.boolean().default(false),
+  instructions: optionalText(5000),
+  eligibility: Joi.array()
+    .items(Joi.object({ label: text(120).min(1).required(), value: text(500).min(1).required() }))
+    .max(25)
+    .default([]),
 };
 const jobCreate = Joi.object(jobBody);
 const jobUpdate = Joi.object(jobBody);
 const jobStatus = Joi.object({ status: Joi.string().valid(...M.JOB_STATUS).required() });
+const jobActive = Joi.object({ isActive: Joi.boolean().required() });
 
 const jobPublicQuery = Joi.object({
   ...pagination,
@@ -65,6 +112,9 @@ const jobPublicQuery = Joi.object({
   search: text(100).allow(''),
   country: text(80).allow(''),
   industry: text(80).allow(''),
+  category: text(80).allow(''),
+  experience: Joi.number().integer().min(0).max(40).allow(''),
+  status: Joi.string().valid('current', 'upcoming', ''),
   featured: Joi.boolean(),
 });
 const jobAdminQuery = Joi.object({
@@ -78,10 +128,15 @@ const jobAdminQuery = Joi.object({
 const candidateApplication = Joi.object({
   fullName: text(120).min(2).required(),
   mobile: phone.required(),
+  whatsapp: phone.allow('', null).empty('').default(null),
   email: email.required(),
+  dateOfBirth: Joi.date().iso().max('now').min('1940-01-01').allow(null, '').empty('').default(null)
+    .messages({ 'date.max': 'Date of birth cannot be in the future' }),
+  gender: Joi.string().valid(...M.GENDERS).allow(null, '').empty('').default(null),
   qualification: text(120).required(),
   experienceYears: Joi.number().min(0).max(50).precision(1).required(),
   currentLocation: optionalText(120),
+  currentCountry: optionalText(80),
   preferredCountry: text(80).required(),
   preferredCategory: text(80).required(),
   passportAvailable: Joi.boolean().allow(null, '').empty('').default(null),
@@ -175,6 +230,9 @@ module.exports = {
   jobCreate,
   jobUpdate,
   jobStatus,
+  jobActive,
+  forgotPassword,
+  resetPassword,
   jobPublicQuery,
   jobAdminQuery,
   candidateApplication,

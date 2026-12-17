@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AppError } from '../../../core/models/api.models';
 import { Job } from '../../../core/models/domain.models';
@@ -10,6 +10,8 @@ import { CandidateFormComponent } from '../../../shared/components/candidate-for
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { LabelPipe } from '../../../shared/pipes/labels.pipes';
+import { mediaUrl } from '../../../core/services/api.utils';
+import { salaryText } from '../../../shared/components/job-card/job-card.component';
 
 @Component({
   selector: 'app-job-detail',
@@ -30,6 +32,8 @@ export class JobDetailComponent {
   protected readonly job = signal<Job | null>(null);
   protected readonly loading = signal(true);
   protected readonly notFound = signal(false);
+  protected readonly salary = computed(() => (this.job() ? salaryText(this.job()!) : null));
+  protected readonly image = computed(() => (this.job()?.imageUrl ? mediaUrl(this.job()!.imageUrl!) : null));
 
   constructor() {
     effect(() => {
@@ -42,7 +46,7 @@ export class JobDetailComponent {
           this.loading.set(false);
           this.seo.update({
             title: `${job.title} – ${job.country}`,
-            description: `${job.title} vacancy in ${job.city ? job.city + ', ' : ''}${job.country} (${job.industry}). Experience: ${job.experience}. Apply online with Krishna International Overseas Services.`,
+            description: `${job.hiringStatus === 'upcoming' ? 'Upcoming' : 'Current'} ${job.title} vacancy in ${job.city ? job.city + ', ' : ''}${job.country} (${job.category || job.industry}). Experience: ${job.experience}. Apply online with Krishna International Overseas Services.`,
           });
         },
         error: (err: AppError) => {
@@ -52,6 +56,11 @@ export class JobDetailComponent {
         },
       });
     });
+  }
+
+  /** Text with one item per line → list items. */
+  protected lines(text: string | null): string[] {
+    return (text ?? '').split(/\r?\n/).map((l) => l.replace(/^[-•*]\s*/, '').trim()).filter(Boolean);
   }
 
   protected scrollToApply(): void {

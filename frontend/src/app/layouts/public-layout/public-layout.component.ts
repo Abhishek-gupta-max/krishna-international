@@ -5,11 +5,12 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
 import { HeaderComponent } from '../../shared/components/header/header.component';
 import { WhatsappButtonComponent } from '../../shared/components/whatsapp-button/whatsapp-button.component';
 import { AiAssistantComponent } from '../../shared/components/ai-assistant/ai-assistant.component';
+import { HiringPopupsComponent } from '../../shared/components/hiring-popups/hiring-popups.component';
 
 @Component({
   selector: 'app-public-layout',
   standalone: true,
-  imports: [RouterOutlet, HeaderComponent, FooterComponent, WhatsappButtonComponent, AiAssistantComponent],
+  imports: [RouterOutlet, HeaderComponent, FooterComponent, WhatsappButtonComponent, AiAssistantComponent, HiringPopupsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a class="skip-link" href="#main">Skip to main content</a>
@@ -21,6 +22,9 @@ import { AiAssistantComponent } from '../../shared/components/ai-assistant/ai-as
     <app-whatsapp-button />
     @defer (on idle) {
       <app-ai-assistant />
+    }
+    @defer (on idle) {
+      <app-hiring-popups />
     }
   `,
   styles: `main { display: block; min-height: 60vh; outline: none; }`,

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { SettingsService } from '../../core/services/settings.service';
 import { CandidateFormComponent } from '../../shared/components/candidate-form/candidate-form.component';
 import { IconComponent } from '../../shared/components/icon/icon.component';
@@ -25,7 +25,7 @@ import { PageHeaderComponent } from '../../shared/components/page-header/page-he
             Share your details and CV once — we will contact you when a vacancy matches your trade and experience.
           </p>
           <div class="form-card">
-            <app-candidate-form />
+            <app-candidate-form [interest]="interest()" />
           </div>
         </div>
 
@@ -75,4 +75,6 @@ import { PageHeaderComponent } from '../../shared/components/page-header/page-he
 })
 export class CandidatesComponent {
   protected readonly site = inject(SettingsService);
+  /** ?interest=Job title — set by "Register interest" on an upcoming job. */
+  readonly interest = input<string>('');
 }

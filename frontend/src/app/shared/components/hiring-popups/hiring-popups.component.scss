@@ -1,0 +1,206 @@
+// Hiring popups: dark overlay + centred dialog. Above the AI assistant/WhatsApp (≤1100), below the page loader (2000).
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  background: rgba(6, 30, 66, 0.62);
+  backdrop-filter: blur(3px);
+  animation: hp-fade-in 260ms var(--ease) both;
+  &.is-leaving { animation: hp-fade-out 220ms var(--ease) both; }
+}
+
+.wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 1301;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  pointer-events: none;
+  > * { pointer-events: auto; }
+}
+
+.popup {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(780px, 100%);
+  max-height: min(88dvh, 760px);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: #fff;
+  box-shadow: 0 40px 80px -24px rgba(0, 0, 0, 0.5);
+  animation: hp-pop-in 320ms var(--ease) both;
+
+  .is-leaving & { animation: hp-pop-out 220ms var(--ease) both; }
+
+  &__head {
+    position: relative;
+    padding: 26px 60px 22px 28px;
+    overflow: hidden;
+
+    h2 {
+      margin: 10px 0 4px;
+      font-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+    p { margin: 0; font-size: var(--fs-md); }
+
+    // Decorative ring
+    &::after {
+      content: '';
+      position: absolute;
+      right: -70px;
+      top: -90px;
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      border: 36px solid rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+    }
+  }
+
+  &__x {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.16);
+    color: inherit;
+    cursor: pointer;
+    transition: background-color var(--dur) var(--ease), transform var(--dur) var(--ease);
+    &:hover { background: rgba(255, 255, 255, 0.3); transform: rotate(90deg); }
+  }
+
+  &__body {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 20px 24px;
+    background: var(--grey-50);
+  }
+
+  &__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 24px;
+    border-top: 1px solid var(--grey-100);
+  }
+
+  // ----- Popup 1: Current Hiring (navy + teal) -----
+  &--current .popup__head {
+    background: var(--gradient-navy);
+    color: #fff;
+    h2 { color: #fff; }
+    p { color: rgba(255, 255, 255, 0.82); }
+  }
+
+  // ----- Popup 2: Upcoming Hiring (golden yellow + navy) -----
+  &--upcoming .popup__head {
+    background: linear-gradient(135deg, #f5b900 0%, #ffcc33 60%, #ffd666 100%);
+    color: var(--navy-900);
+    h2 { color: var(--navy-900); }
+    p { color: var(--navy-800); }
+    &::after { border-color: rgba(9, 43, 92, 0.08); }
+  }
+  &--upcoming .popup__x { background: rgba(9, 43, 92, 0.1); &:hover { background: rgba(9, 43, 92, 0.2); } }
+  &--upcoming .money { color: var(--gold-600) !important; }
+}
+
+.live,
+.soon {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.live { background: rgba(21, 155, 145, 0.25); color: #b9f0ea; }
+.live__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #3fe0cf;
+  animation: hp-pulse 1.6s ease-out infinite;
+}
+.soon { background: rgba(9, 43, 92, 0.12); color: var(--navy-900); }
+
+// ----- Job items -----
+.jobs {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  @media (min-width: 640px) { grid-template-columns: 1fr 1fr; }
+  &--single { grid-template-columns: 1fr !important; }
+}
+
+.job {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--grey-100);
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease);
+  &:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--teal-300); }
+
+  &__head {
+    h3 { margin: 0 0 2px; font-size: 1.0625rem; line-height: 1.3; color: var(--navy-900); }
+    p { display: flex; align-items: center; gap: 5px; margin: 0; font-size: var(--fs-sm); color: var(--grey-600); }
+    app-icon { color: var(--teal-500); }
+  }
+
+  &__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+  margin: 0;
+  > div { min-width: 0; }
+  dt { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--grey-500); }
+  dd { margin: 0; font-size: var(--fs-sm); font-weight: 600; color: var(--navy-900); overflow-wrap: anywhere; }
+  &__wide { grid-column: 1 / -1; }
+  .money { font-size: var(--fs-md); color: var(--teal-600); }
+}
+
+@media (max-width: 479.98px) {
+  .wrap { padding: 8px; align-items: end; }
+  .popup { max-height: 92dvh; }
+  .popup__head { padding: 20px 56px 18px 18px; }
+  .popup__body { padding: 14px; }
+  .popup__foot { padding: 10px 14px; }
+}
+
+@keyframes hp-fade-in { from { opacity: 0; } }
+@keyframes hp-fade-out { to { opacity: 0; } }
+@keyframes hp-pop-in { from { opacity: 0; transform: translateY(18px) scale(0.97); } }
+@keyframes hp-pop-out { to { opacity: 0; transform: translateY(10px) scale(0.98); } }
+@keyframes hp-pulse { 0% { box-shadow: 0 0 0 0 rgba(63, 224, 207, 0.7); } 100% { box-shadow: 0 0 0 10px rgba(63, 224, 207, 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay, .popup, .live__dot { animation: none !important; }
+}

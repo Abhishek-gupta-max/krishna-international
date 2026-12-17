@@ -44,7 +44,7 @@
   &:focus {
     outline: none;
     border-color: var(--navy-700);
-    box-shadow: 0 0 0 3px rgba(29, 67, 116, 0.14);
+    box-shadow: 0 0 0 3px rgba(26, 76, 143, 0.14);
   }
   &.is-invalid, &.ng-invalid.ng-touched {
     border-color: var(--color-danger);

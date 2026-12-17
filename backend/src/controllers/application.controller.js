@@ -5,7 +5,7 @@ const audit = require('../services/audit.service');
 const { ok, created, paginationMeta } = require('../utils/response');
 
 async function submit(req, res) {
-  const result = await applicationService.submit(req.body, req.file);
+  const result = await applicationService.submit(req.body, { cv: req.files?.cv?.[0], passport: req.files?.passport?.[0] });
   created(
     res,
     result,
@@ -45,4 +45,12 @@ async function downloadCv(req, res, next) {
   res.download(filePath, downloadName, (err) => err && !res.headersSent && next(err));
 }
 
-module.exports = { submit, list, get, update, remove, downloadCv };
+async function downloadPassport(req, res, next) {
+  const { filePath, downloadName, mime } = await applicationService.getPassportFile(req.params.id);
+  await audit.record(req, 'download_passport', 'application', req.params.id);
+  res.setHeader('Content-Type', mime);
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.download(filePath, downloadName, (err) => err && !res.headersSent && next(err));
+}
+
+module.exports = { submit, list, get, update, remove, downloadCv, downloadPassport };

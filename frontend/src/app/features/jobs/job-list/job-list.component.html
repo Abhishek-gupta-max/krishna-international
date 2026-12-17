@@ -1,8 +1,8 @@
 <app-page-header
-  title="Job Opportunities"
-  crumb="Jobs"
+  title="Careers – Current Openings"
+  crumb="Careers"
   image="service-industrial"
-  intro="Current vacancies confirmed by employers. Search by keyword, country or industry and apply online."
+  intro="Overseas vacancies confirmed by employers. Filter by country, job category, experience or hiring status, then apply online."
 />
 
 <section class="section">
@@ -23,12 +23,29 @@
         </select>
       </div>
       <div class="field">
-        <label class="sr-only" for="job-industry">Industry</label>
-        <select id="job-industry" class="select" [formControl]="industry">
-          <option value="">All industries</option>
-          @for (i of filters().industries; track i) {
-            <option [value]="i">{{ i }}</option>
+        <label class="sr-only" for="job-category">Job category</label>
+        <select id="job-category" class="select" [formControl]="category">
+          <option value="">All categories</option>
+          @for (c of filters().categories; track c) {
+            <option [value]="c">{{ c }}</option>
           }
+        </select>
+      </div>
+      <div class="field">
+        <label class="sr-only" for="job-exp">Your experience</label>
+        <select id="job-exp" class="select" [formControl]="experience">
+          <option value="">Any experience</option>
+          @for (o of experienceOptions; track o.value) {
+            <option [value]="o.value">My experience: {{ o.label }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label class="sr-only" for="job-status">Hiring status</label>
+        <select id="job-status" class="select" [formControl]="status">
+          <option value="">All hiring</option>
+          <option value="current">Current Hiring</option>
+          <option value="upcoming">Upcoming Hiring</option>
         </select>
       </div>
       @if (hasFilters) {

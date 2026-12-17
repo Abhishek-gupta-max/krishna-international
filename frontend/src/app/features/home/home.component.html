@@ -60,7 +60,7 @@
       <h1 id="hero-title">{{ s.hero_title }}</h1>
       <p class="hero__lead">{{ s.hero_subtitle }}</p>
       <div class="btn-row hero__actions">
-        <a routerLink="/candidates" class="btn btn--gold btn--lg">Explore Opportunities <app-icon name="arrow" [size]="18" /></a>
+        <a routerLink="/jobs" class="btn btn--gold btn--lg">Explore Opportunities <app-icon name="arrow" [size]="18" /></a>
         <a routerLink="/employers" class="btn btn--outline-light btn--lg">Hire Manpower</a>
         <a routerLink="/contact" class="hero__link">Contact Us <span class="hero__arrow"><app-icon name="arrow" [size]="16" /></span></a>
       </div>
@@ -263,6 +263,49 @@
     </div>
   </div>
 </section>
+
+<!-- ============ Current & Upcoming Hiring (live from the admin panel) ============ -->
+@if (hiringCurrent().length || hiringUpcoming().length) {
+  <section class="section section--soft hiring" aria-labelledby="hiring-title">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div>
+          <p class="eyebrow">Careers</p>
+          <h2 id="hiring-title">International job opportunities</h2>
+          <p>Vacancies confirmed by employers abroad. Apply online for current hiring, or register your interest for upcoming roles.</p>
+        </div>
+        <a routerLink="/jobs" class="link-arrow">All openings <app-icon name="arrow" /></a>
+      </div>
+
+      @if (hiringCountries().length) {
+        <div class="countries" aria-label="Countries with openings">
+          <span class="countries__label"><app-icon name="globe" [size]="16" /> Hiring for</span>
+          @for (c of hiringCountries(); track c) {
+            <a routerLink="/jobs" [queryParams]="{ country: c }" class="countries__chip">{{ c }}</a>
+          }
+        </div>
+      }
+
+      @if (hiringCurrent().length) {
+        <h3 class="hiring__sub"><span class="dot dot--current" aria-hidden="true"></span> Current Hiring</h3>
+        <div class="grid grid--3">
+          @for (job of hiringCurrent(); track job.id) {
+            <app-job-card [job]="job" appReveal />
+          }
+        </div>
+      }
+
+      @if (hiringUpcoming().length) {
+        <h3 class="hiring__sub"><span class="dot dot--upcoming" aria-hidden="true"></span> Upcoming Hiring</h3>
+        <div class="grid grid--3">
+          @for (job of hiringUpcoming(); track job.id) {
+            <app-job-card [job]="job" appReveal />
+          }
+        </div>
+      }
+    </div>
+  </section>
+}
 
 <!-- ============ Employer + Candidate sections ============ -->
 <section class="section" aria-labelledby="audience-title">

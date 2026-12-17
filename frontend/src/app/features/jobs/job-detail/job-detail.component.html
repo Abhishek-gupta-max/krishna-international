@@ -12,7 +12,7 @@
         <h1 style="font-size: var(--fs-xl)">This vacancy is no longer available</h1>
         <p>The position may have been filled or closed. Browse current openings or register your profile for future vacancies.</p>
         <div class="btn-row" style="justify-content: center">
-          <a routerLink="/jobs" class="btn">View current jobs</a>
+          <a routerLink="/jobs" class="btn">View current openings</a>
           <a routerLink="/candidates" class="btn btn--outline">Register your profile</a>
         </div>
       </div>
@@ -20,10 +20,12 @@
   </section>
 } @else if (job()) {
   @let j = job()!;
-  <app-page-header [title]="j.title" crumb="Job details" [parent]="{ path: '/jobs', label: 'Jobs' }">
+  @let upcoming = j.hiringStatus === 'upcoming';
+  <app-page-header [title]="j.title" crumb="Job details" [parent]="{ path: '/jobs', label: 'Careers' }">
     <ul class="hdr-tags">
+      <li class="hdr-status" [class.hdr-status--upcoming]="upcoming">{{ upcoming ? 'Upcoming Hiring' : 'Current Hiring' }}</li>
       <li><app-icon name="globe" [size]="16" />{{ j.city ? j.city + ', ' : '' }}{{ j.country }}</li>
-      <li><app-icon name="building" [size]="16" />{{ j.industry }}</li>
+      <li><app-icon name="building" [size]="16" />{{ j.category || j.industry }}</li>
       <li><app-icon name="briefcase" [size]="16" />{{ j.employmentType | label }}</li>
     </ul>
   </app-page-header>
@@ -31,57 +33,167 @@
   <section class="section">
     <div class="container layout">
       <article class="layout__main">
+        @if (image()) {
+          <div class="banner"><img [src]="image()" [alt]="j.title + ' — ' + j.country" /></div>
+        }
+
         <section class="block" aria-labelledby="desc-title">
           <h2 id="desc-title">Job description</h2>
           <div class="prose-text">{{ j.description }}</div>
         </section>
 
-        <section class="block" aria-labelledby="req-title">
-          <h2 id="req-title">Requirements</h2>
-          <div class="prose-text">{{ j.requirements }}</div>
-        </section>
-
-        @if (j.benefits) {
-          <section class="block" aria-labelledby="ben-title">
-            <h2 id="ben-title">Benefits &amp; terms</h2>
-            <div class="prose-text">{{ j.benefits }}</div>
+        @if (j.eligibility?.length) {
+          <section class="block" aria-labelledby="elig-title">
+            <h2 id="elig-title">Eligibility criteria</h2>
+            <ul class="elig">
+              @for (e of j.eligibility; track $index) {
+                <li>
+                  <span class="elig__icon"><app-icon name="check" [size]="16" /></span>
+                  <div><strong>{{ e.label }}</strong><span>{{ e.value }}</span></div>
+                </li>
+              }
+            </ul>
           </section>
         }
 
-        <section class="block apply" id="apply" aria-labelledby="apply-title">
-          <h2 id="apply-title">Apply for this job</h2>
-          <p class="lead">Complete the form below. Our team reviews every application and will call shortlisted candidates.</p>
-          <div class="form-card">
-            <app-candidate-form [jobId]="j.id" [jobTitle]="j.title" [jobCountry]="j.country" />
-          </div>
+        <section class="block" aria-labelledby="req-title">
+          <h2 id="req-title">Responsibilities &amp; requirements</h2>
+          <div class="prose-text">{{ j.requirements }}</div>
         </section>
+
+        @if (j.skills) {
+          <section class="block" aria-labelledby="skills-title">
+            <h2 id="skills-title">Required skills</h2>
+            <ul class="chips">
+              @for (s of lines(j.skills); track $index) {
+                <li>{{ s }}</li>
+              }
+            </ul>
+          </section>
+        }
+
+        @if (j.documents || j.passportRequired) {
+          <section class="block" aria-labelledby="docs-title">
+            <h2 id="docs-title">Required documents</h2>
+            <ul class="check-list">
+              @for (d of lines(j.documents); track $index) {
+                <li>{{ d }}</li>
+              }
+              @if (j.passportRequired) {
+                <li>A copy of your passport must be uploaded with the application</li>
+              }
+            </ul>
+          </section>
+        }
+
+        @if (j.benefits || j.accommodation || j.food || j.workingHours || j.contractDuration) {
+          <section class="block" aria-labelledby="ben-title">
+            <h2 id="ben-title">Benefits &amp; terms</h2>
+            @if (j.accommodation || j.food || j.workingHours || j.contractDuration) {
+              <div class="terms">
+                @if (j.accommodation) {
+                  <div class="term"><app-icon name="building" /><div><span>Accommodation</span><strong>{{ j.accommodation }}</strong></div></div>
+                }
+                @if (j.food) {
+                  <div class="term"><app-icon name="utensils" /><div><span>Food</span><strong>{{ j.food }}</strong></div></div>
+                }
+                @if (j.workingHours) {
+                  <div class="term"><app-icon name="clock" /><div><span>Working hours</span><strong>{{ j.workingHours }}</strong></div></div>
+                }
+                @if (j.contractDuration) {
+                  <div class="term"><app-icon name="file-check" /><div><span>Contract</span><strong>{{ j.contractDuration }}</strong></div></div>
+                }
+              </div>
+            }
+            @if (j.benefits) {
+              <div class="prose-text">{{ j.benefits }}</div>
+            }
+          </section>
+        }
+
+        <section class="block" aria-labelledby="howto-title">
+          <h2 id="howto-title">How to apply</h2>
+          <ol class="steps">
+            @if (upcoming) {
+              <li>Register your interest with your details and CV.</li>
+              <li>When hiring opens{{ j.expectedHiringDate ? ' (expected ' + (j.expectedHiringDate | date: 'd MMM y') + ')' : '' }}, our team contacts suitable candidates.</li>
+            } @else {
+              <li>Fill in the application form below and upload your CV{{ j.passportRequired ? ' and passport copy' : '' }}.</li>
+              <li>Our team reviews every application against the eligibility criteria.</li>
+              <li>Shortlisted candidates are called for an interview or trade test.</li>
+            }
+          </ol>
+          @if (j.instructions) {
+            <div class="alert alert--info"><app-icon name="info" /><p class="prose-text" style="margin: 0">{{ j.instructions }}</p></div>
+          }
+        </section>
+
+        @if (upcoming) {
+          <section class="block interest" id="apply" aria-labelledby="apply-title">
+            <h2 id="apply-title">Register your interest</h2>
+            <p class="lead">Applications open when hiring starts. Register now and we will contact you if your profile matches.</p>
+            <a routerLink="/candidates" [queryParams]="{ interest: j.title }" class="btn btn--gold btn--lg">Register interest <app-icon name="arrow" [size]="18" /></a>
+          </section>
+        } @else {
+          <section class="block apply" id="apply" aria-labelledby="apply-title">
+            <h2 id="apply-title">Apply for this job</h2>
+            <p class="lead">Complete the form below. Our team reviews every application and will call shortlisted candidates.</p>
+            <div class="form-card">
+              <app-candidate-form [jobId]="j.id" [jobTitle]="j.title" [jobCountry]="j.country" [passportRequired]="j.passportRequired" />
+            </div>
+          </section>
+        }
       </article>
 
       <aside class="layout__side" aria-label="Job summary">
         <div class="card summary">
           <h2 class="summary__title">Job summary</h2>
+          @if (salary(); as s) {
+            <p class="summary__salary"><span>{{ upcoming ? 'Expected salary' : 'Salary' }}</span>{{ s }}</p>
+          }
           <dl class="detail-list">
+            @if (j.employerName) {
+              <div><dt>Employer</dt><dd>{{ j.employerName }}</dd></div>
+            }
             <div><dt>Country</dt><dd>{{ j.country }}</dd></div>
             @if (j.city) {
-              <div><dt>City</dt><dd>{{ j.city }}</dd></div>
+              <div><dt>Location</dt><dd>{{ j.city }}</dd></div>
             }
-            <div><dt>Industry</dt><dd>{{ j.industry }}</dd></div>
-            <div><dt>Experience</dt><dd>{{ j.experience }}</dd></div>
-            <div><dt>Job type</dt><dd>{{ j.employmentType | label }}</dd></div>
-            @if (j.salary) {
-              <div><dt>Salary</dt><dd>{{ j.salary }}</dd></div>
-            }
+            <div><dt>Category</dt><dd>{{ j.category || j.industry }}</dd></div>
             @if (j.vacancies) {
               <div><dt>Vacancies</dt><dd>{{ j.vacancies }}</dd></div>
             }
-            @if (j.applicationDeadline) {
+            <div><dt>Experience</dt><dd>{{ j.experience }}</dd></div>
+            @if (j.qualification) {
+              <div><dt>Qualification</dt><dd>{{ j.qualification }}</dd></div>
+            }
+            @if (j.ageCriteria) {
+              <div><dt>Age</dt><dd>{{ j.ageCriteria }}</dd></div>
+            }
+            @if (j.genderCriteria && j.genderCriteria !== 'any') {
+              <div><dt>Gender</dt><dd>{{ j.genderCriteria | label }}</dd></div>
+            }
+            @if (j.languages) {
+              <div><dt>Language</dt><dd>{{ j.languages }}</dd></div>
+            }
+            <div><dt>Job type</dt><dd>{{ j.employmentType | label }}</dd></div>
+            @if (upcoming) {
+              <div><dt>Expected hiring</dt><dd>{{ j.expectedHiringDate ? (j.expectedHiringDate | date: 'd MMM y') : 'To be announced' }}</dd></div>
+            } @else if (j.applicationDeadline) {
               <div><dt>Apply by</dt><dd>{{ j.applicationDeadline | date: 'd MMM y' }}</dd></div>
             }
-            @if (j.publishedAt) {
-              <div><dt>Posted</dt><dd>{{ j.publishedAt | date: 'd MMM y' }}</dd></div>
+            @if (j.jobStartDate) {
+              <div><dt>Job starts</dt><dd>{{ j.jobStartDate | date: 'd MMM y' }}</dd></div>
+            }
+            @if (j.jobEndDate) {
+              <div><dt>Job ends</dt><dd>{{ j.jobEndDate | date: 'd MMM y' }}</dd></div>
             }
           </dl>
-          <button type="button" class="btn btn--block btn--lg" (click)="scrollToApply()">Apply now</button>
+          @if (upcoming) {
+            <a routerLink="/candidates" [queryParams]="{ interest: j.title }" class="btn btn--gold btn--block btn--lg">Register interest</a>
+          } @else {
+            <button type="button" class="btn btn--block btn--lg" (click)="scrollToApply()">Apply now</button>
+          }
           <a class="btn btn--whatsapp btn--block" [href]="site.whatsappLink('job', j.title + ' (' + j.country + ')')" target="_blank" rel="noopener noreferrer">
             <app-icon name="whatsapp" /> Ask on WhatsApp
           </a>

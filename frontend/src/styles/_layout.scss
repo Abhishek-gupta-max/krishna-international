@@ -50,7 +50,7 @@
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--gold-600);
+  color: var(--teal-600);
 
   &::before {
     content: '';
@@ -60,7 +60,7 @@
     background: var(--gold-500);
   }
 
-  .section--navy & { color: var(--gold-300); }
+  .section--navy & { color: var(--teal-300); }
 }
 
 .lead {

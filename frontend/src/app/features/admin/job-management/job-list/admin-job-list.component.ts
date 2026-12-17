@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { debounceTime, distinctUntilChanged, merge } from 'rxjs';
 import { AppError, PageMeta } from '../../../../core/models/api.models';
 import { Job, JobStatus } from '../../../../core/models/domain.models';
@@ -12,19 +12,18 @@ import { ToastService } from '../../../../core/services/toast.service';
 import { ConfirmService } from '../../../../shared/components/confirm-dialog/confirm.service';
 import { IconComponent } from '../../../../shared/components/icon/icon.component';
 import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
-import { LabelPipe } from '../../../../shared/pipes/labels.pipes';
 
 @Component({
   selector: 'app-admin-job-list',
   standalone: true,
-  imports: [RouterLink, ReactiveFormsModule, DatePipe, IconComponent, PaginationComponent, LabelPipe],
+  imports: [RouterLink, ReactiveFormsModule, DatePipe, IconComponent, PaginationComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="admin-page">
       <div class="admin-head">
         <div>
           <h1>Jobs</h1>
-          <p>Create vacancies, publish them to the website and close them when filled.</p>
+          <p>Post Current and Upcoming Hiring jobs, change their status at any time, and close them when filled. Changes appear on the website immediately.</p>
         </div>
         <a routerLink="/admin/jobs/new" class="btn btn--sm"><app-icon name="plus" [size]="16" /> Add new job</a>
       </div>
@@ -34,7 +33,8 @@ import { LabelPipe } from '../../../../shared/pipes/labels.pipes';
           <input class="input" type="search" [formControl]="search" placeholder="Search title, country or industry" aria-label="Search jobs" />
           <select class="select" [formControl]="status" aria-label="Filter by status">
             <option value="">All statuses</option>
-            <option value="published">Published</option>
+            <option value="current">Current Hiring</option>
+            <option value="upcoming">Upcoming Hiring</option>
             <option value="draft">Draft</option>
             <option value="closed">Closed</option>
           </select>
@@ -49,8 +49,8 @@ import { LabelPipe } from '../../../../shared/pipes/labels.pipes';
               <thead>
                 <tr>
                   <th scope="col">Job</th>
-                  <th scope="col">Industry</th>
                   <th scope="col">Status</th>
+                  <th scope="col">Visibility</th>
                   <th scope="col">Applications</th>
                   <th scope="col">Updated</th>
                   <th scope="col"><span class="sr-only">Actions</span></th>
@@ -61,10 +61,39 @@ import { LabelPipe } from '../../../../shared/pipes/labels.pipes';
                   <tr>
                     <td class="td-main">
                       <a class="cell-title" [routerLink]="['/admin/jobs', j.id, 'edit']">{{ j.title }}</a>
-                      <span class="cell-sub">{{ j.city ? j.city + ', ' : '' }}{{ j.country }}{{ j.isFeatured ? ' · Featured' : '' }}</span>
+                      <span class="cell-sub">{{ j.city ? j.city + ', ' : '' }}{{ j.country }} · {{ j.category || j.industry }}{{ j.isFeatured ? ' · Featured' : '' }}</span>
                     </td>
-                    <td data-label="Industry">{{ j.industry }}</td>
-                    <td data-label="Status"><span class="badge badge--{{ j.status }}">{{ j.status | label }}</span></td>
+                    <td data-label="Status">
+                      <select
+                        class="status-select"
+                        [value]="j.status"
+                        (change)="setStatus(j, $any($event.target).value)"
+                        [disabled]="busy() === j.id"
+                        [attr.aria-label]="'Status of ' + j.title"
+                      >
+                        <option value="current">Current Hiring</option>
+                        <option value="upcoming">Upcoming Hiring</option>
+                        <option value="draft">Draft</option>
+                        <option value="closed">Closed</option>
+                      </select>
+                      @if (j.status === 'upcoming' && j.hiringStatus === 'current') {
+                        <span class="cell-sub">Auto-opened on hiring date</span>
+                      }
+                    </td>
+                    <td data-label="Visibility">
+                      <button
+                        type="button"
+                        class="badge"
+                        [class.badge--active]="j.isActive"
+                        [class.badge--archived]="!j.isActive"
+                        (click)="toggleActive(j)"
+                        [disabled]="busy() === j.id"
+                        [title]="j.isActive ? 'Click to deactivate (hide from website)' : 'Click to activate'"
+                        style="border: 0; cursor: pointer"
+                      >
+                        {{ j.isActive ? 'Active' : 'Inactive' }}
+                      </button>
+                    </td>
                     <td data-label="Applications">
                       @if (canSeeApplications && j.applicationsCount) {
                         <a [routerLink]="'/admin/applications'" [queryParams]="{ jobId: j.id }">{{ j.applicationsCount }}</a>
@@ -75,12 +104,7 @@ import { LabelPipe } from '../../../../shared/pipes/labels.pipes';
                     <td data-label="Updated">{{ j.updatedAt | date: 'd MMM y' }}</td>
                     <td data-label="">
                       <div class="cell-actions">
-                        @if (j.status === 'published') {
-                          <button type="button" class="btn btn--outline btn--sm" (click)="setStatus(j, 'draft')" [disabled]="busy() === j.id">Unpublish</button>
-                        } @else {
-                          <button type="button" class="btn btn--sm" (click)="setStatus(j, 'published')" [disabled]="busy() === j.id">Publish</button>
-                        }
-                        @if (j.status === 'published') {
+                        @if ((j.status === 'current' || j.status === 'upcoming') && j.isActive) {
                           <a class="icon-btn" [href]="'/jobs/' + j.slug" target="_blank" rel="noopener" aria-label="View on website" title="View on website"><app-icon name="external" [size]="16" /></a>
                         }
                         <a class="icon-btn" [routerLink]="['/admin/jobs', j.id, 'edit']" aria-label="Edit job" title="Edit"><app-icon name="edit" [size]="16" /></a>
@@ -118,6 +142,7 @@ export class AdminJobListComponent implements OnInit {
   private readonly confirm = inject(ConfirmService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly auth = inject(AuthService);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly search = new FormControl('', { nonNullable: true });
   protected readonly status = new FormControl('', { nonNullable: true });
@@ -129,6 +154,8 @@ export class AdminJobListComponent implements OnInit {
   protected readonly canSeeApplications = this.canDelete;
 
   ngOnInit(): void {
+    const initial = this.route.snapshot.queryParamMap.get('status');
+    if (initial && ['current', 'upcoming', 'draft', 'closed'].includes(initial)) this.status.setValue(initial, { emitEvent: false });
     this.load(1);
     merge(this.search.valueChanges.pipe(debounceTime(300), distinctUntilChanged()), this.status.valueChanges)
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -151,11 +178,29 @@ export class AdminJobListComponent implements OnInit {
   }
 
   setStatus(job: Job, status: JobStatus): void {
+    if (status === job.status) return;
     this.busy.set(job.id);
+    const labels: Record<JobStatus, string> = { current: 'Current Hiring', upcoming: 'Upcoming Hiring', draft: 'Draft (unpublished)', closed: 'Closed' };
     this.api.setJobStatus(job.id, status).subscribe({
       next: (updated) => {
         this.jobs.update((list) => list.map((j) => (j.id === job.id ? { ...j, ...updated } : j)));
-        this.toast.success(status === 'published' ? `“${job.title}” is now live on the website.` : `“${job.title}” has been unpublished.`);
+        this.toast.success(`“${job.title}” is now ${labels[status]}.`);
+        this.busy.set(null);
+      },
+      error: (e: AppError) => {
+        this.toast.error(e.message);
+        this.busy.set(null);
+        this.load(this.meta()?.page ?? 1);
+      },
+    });
+  }
+
+  toggleActive(job: Job): void {
+    this.busy.set(job.id);
+    this.api.setJobActive(job.id, !job.isActive).subscribe({
+      next: (updated) => {
+        this.jobs.update((list) => list.map((j) => (j.id === job.id ? { ...j, ...updated } : j)));
+        this.toast.success(updated.isActive ? `“${job.title}” is active.` : `“${job.title}” is hidden from the website.`);
         this.busy.set(null);
       },
       error: (e: AppError) => {

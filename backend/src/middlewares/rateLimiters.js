@@ -32,4 +32,12 @@ const loginLimiter = rateLimit({
   handler: handler('Too many failed sign-in attempts. Please wait 15 minutes and try again.'),
 });
 
-module.exports = { apiLimiter, formLimiter, loginLimiter };
+/** Forgot / reset password – counts every request. */
+const resetLimiter = rateLimit({
+  ...common,
+  windowMs: 60 * 60 * 1000,
+  limit: 10,
+  handler: handler('Too many password reset requests. Please try again in an hour.'),
+});
+
+module.exports = { apiLimiter, formLimiter, loginLimiter, resetLimiter };

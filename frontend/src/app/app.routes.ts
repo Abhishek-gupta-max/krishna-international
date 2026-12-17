@@ -80,6 +80,17 @@ export const routes: Routes = [
     data: { seo: { title: 'Admin Sign In', noindex: true } },
   },
   {
+    path: 'admin/forgot-password',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./features/admin/login/password-reset.component').then((m) => m.PasswordResetComponent),
+    data: { mode: 'forgot', seo: { title: 'Forgot Password', noindex: true } },
+  },
+  {
+    path: 'admin/reset-password',
+    loadComponent: () => import('./features/admin/login/password-reset.component').then((m) => m.PasswordResetComponent),
+    data: { mode: 'reset', seo: { title: 'Reset Password', noindex: true } },
+  },
+  {
     path: 'admin',
     canActivate: [authGuard],
     loadComponent: () => import('./layouts/admin-layout/admin-layout.component').then((m) => m.AdminLayoutComponent),

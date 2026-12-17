@@ -11,6 +11,10 @@ async function listPublic(req, res) {
   ok(res, items, 'OK', paginationMeta(q.page, q.limit, total));
 }
 
+async function hiring(req, res) {
+  ok(res, await jobService.hiring());
+}
+
 async function filters(req, res) {
   ok(res, await jobService.publicFilters());
 }
@@ -45,7 +49,25 @@ async function update(req, res) {
 async function setStatus(req, res) {
   const job = await jobService.setStatus(req.params.id, req.body.status, req.admin.id);
   await audit.record(req, `status_${job.status}`, 'job', job.id, { title: job.title });
-  ok(res, job, job.status === 'published' ? 'Job published' : job.status === 'draft' ? 'Job unpublished' : 'Job closed');
+  const msg = { current: 'Moved to Current Hiring', upcoming: 'Moved to Upcoming Hiring', draft: 'Job unpublished (draft)', closed: 'Job closed' };
+  ok(res, job, msg[job.status] || 'Status updated');
+}
+
+async function setActive(req, res) {
+  const job = await jobService.setActive(req.params.id, req.body.isActive, req.admin.id);
+  await audit.record(req, job.isActive ? 'activate' : 'deactivate', 'job', job.id, { title: job.title });
+  ok(res, job, job.isActive ? 'Job activated' : 'Job deactivated (hidden from the website)');
+}
+
+async function uploadImage(req, res) {
+  const job = await jobService.setImage(req.params.id, req.file, req.admin.id);
+  await audit.record(req, 'image', 'job', job.id, { title: job.title });
+  ok(res, job, 'Banner image updated');
+}
+
+async function removeImage(req, res) {
+  const job = await jobService.removeImage(req.params.id, req.admin.id);
+  ok(res, job, 'Banner image removed');
 }
 
 async function remove(req, res) {
@@ -54,4 +76,4 @@ async function remove(req, res) {
   ok(res, null, 'Job deleted');
 }
 
-module.exports = { listPublic, filters, getBySlug, listAdmin, getById, create, update, setStatus, remove };
+module.exports = { listPublic, hiring, filters, getBySlug, listAdmin, getById, create, update, setStatus, setActive, uploadImage, removeImage, remove };

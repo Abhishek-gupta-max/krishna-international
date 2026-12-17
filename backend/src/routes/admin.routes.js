@@ -33,6 +33,9 @@ router.post('/jobs', ALL, validate(v.jobCreate), h(jobs.create));
 router.get('/jobs/:id', ALL, id, h(jobs.getById));
 router.put('/jobs/:id', ALL, id, validate(v.jobUpdate), h(jobs.update));
 router.patch('/jobs/:id/status', ALL, id, validate(v.jobStatus), h(jobs.setStatus));
+router.patch('/jobs/:id/active', ALL, id, validate(v.jobActive), h(jobs.setActive));
+router.post('/jobs/:id/image', ALL, id, upload.single('jobImage', 'image', { required: true }), h(jobs.uploadImage));
+router.delete('/jobs/:id/image', ALL, id, h(jobs.removeImage));
 router.delete('/jobs/:id', MANAGERS, id, h(jobs.remove));
 
 // Candidate applications
@@ -41,6 +44,7 @@ router.get('/applications/:id', MANAGERS, id, h(applications.get));
 router.patch('/applications/:id', MANAGERS, id, validate(v.applicationUpdate), h(applications.update));
 router.delete('/applications/:id', MANAGERS, id, h(applications.remove));
 router.get('/applications/:id/cv', MANAGERS, id, h(applications.downloadCv));
+router.get('/applications/:id/passport', MANAGERS, id, h(applications.downloadPassport));
 
 // Employer enquiries
 router.get('/employer-enquiries', MANAGERS, validate(v.employerEnquiryQuery, 'query'), h(enquiries.listEmployer));

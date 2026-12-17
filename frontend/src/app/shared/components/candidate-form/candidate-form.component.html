@@ -35,9 +35,35 @@
       </div>
 
       <div class="field">
+        <label class="label" for="c-wa">WhatsApp number<span class="opt">(if different)</span></label>
+        <input id="c-wa" class="input" type="tel" formControlName="whatsapp" inputmode="tel" placeholder="+91 98765 43210" />
+        <app-field-error [control]="form.controls.whatsapp" label="WhatsApp number" />
+      </div>
+
+      <div class="field">
         <label class="label" for="c-email">Email<span class="req">*</span></label>
         <input id="c-email" class="input" type="email" formControlName="email" autocomplete="email" />
         <app-field-error [control]="form.controls.email" label="Email" />
+      </div>
+
+      <div class="field">
+        <label class="label" for="c-dob">Date of birth<span class="opt">(optional)</span></label>
+        <input id="c-dob" class="input" type="date" formControlName="dateOfBirth" [max]="today" min="1940-01-01" autocomplete="bday" />
+      </div>
+
+      <div class="field">
+        <label class="label" for="c-gender">Gender<span class="opt">(optional)</span></label>
+        <select id="c-gender" class="select" formControlName="gender">
+          <option value="">Prefer not to say</option>
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="label" for="c-ccountry">Current country<span class="opt">(optional)</span></label>
+        <input id="c-ccountry" class="input" formControlName="currentCountry" autocomplete="country-name" />
       </div>
 
       <div class="field">
@@ -124,6 +150,39 @@
         }
         @if (cvError()) {
           <span class="error-text" role="alert">{{ cvError() }}</span>
+        }
+      </div>
+
+      <div class="field span-2">
+        <span class="label" id="c-pp-label">
+          Upload passport copy
+          @if (passportRequired()) {
+            <span class="req">*</span><span class="opt">(required for this job · PDF, JPG or PNG, up to 5 MB)</span>
+          } @else {
+            <span class="opt">(optional · PDF, JPG or PNG, up to 5 MB)</span>
+          }
+        </span>
+        @if (passport(); as file) {
+          <div class="file-drop">
+            <app-icon name="file" />
+            <div style="flex: 1; min-width: 0">
+              <strong>{{ file.name }}</strong>
+              <span>{{ file.size | fileSize }}</span>
+            </div>
+            <button type="button" class="btn btn--ghost btn--sm" (click)="removePassport()">Remove</button>
+          </div>
+        } @else {
+          <div class="file-drop" [class.is-invalid]="!!passportError()">
+            <app-icon name="upload" />
+            <div>
+              <strong>Choose your passport file</strong>
+              <span>First and last pages. It is stored securely and seen only by our recruitment team.</span>
+            </div>
+            <input type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" aria-labelledby="c-pp-label" (change)="onPassportChange($event)" />
+          </div>
+        }
+        @if (passportError()) {
+          <span class="error-text" role="alert">{{ passportError() }}</span>
         }
       </div>
 

@@ -15,11 +15,44 @@
     <!-- KPI tiles -->
     <section class="tiles" aria-label="Key figures">
       @for (t of tiles(); track t.label) {
-        <a class="tile" [routerLink]="t.link" [class.tile--hl]="t.highlight">
+        <a class="tile" [routerLink]="t.link" [queryParams]="$any(t).query" [class.tile--hl]="t.highlight">
           <span class="tile__label">{{ t.label }}</span>
           <span class="tile__value">{{ t.value }}</span>
           <span class="tile__note">{{ t.note }}</span>
         </a>
+      }
+    </section>
+
+    <!-- Recent job postings -->
+    <section class="panel">
+      <div class="panel__head">
+        <h2>Recent job postings</h2>
+        <a routerLink="/admin/jobs" class="link-arrow">Manage jobs <app-icon name="arrow" [size]="16" /></a>
+      </div>
+      @if (d.recentJobs.length) {
+        <ul class="list">
+          @for (j of d.recentJobs; track j.id) {
+            <li>
+              <a [routerLink]="['/admin/jobs', j.id, 'edit']">
+                <strong>{{ j.title }}</strong>
+                <span>{{ j.country }} · {{ j.category || j.industry }} · {{ j.applicationsCount }} {{ j.applicationsCount === 1 ? 'application' : 'applications' }}</span>
+              </a>
+              <div class="list__end">
+                <span class="badge badge--{{ j.status }}">{{ jobStatusLabel(j.status) }}</span>
+                @if (!j.isActive) {
+                  <span class="badge badge--archived">Inactive</span>
+                }
+                <time>{{ j.createdAt | timeAgo }}</time>
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="admin-empty">
+          <app-icon name="briefcase" [size]="28" />
+          <p>No jobs posted yet.</p>
+          <a routerLink="/admin/jobs/new" class="btn btn--sm">Add the first job</a>
+        </div>
       }
     </section>
 

@@ -29,18 +29,28 @@ export class JobListComponent implements OnInit {
 
   protected readonly search = new FormControl('', { nonNullable: true });
   protected readonly country = new FormControl('', { nonNullable: true });
-  protected readonly industry = new FormControl('', { nonNullable: true });
+  protected readonly category = new FormControl('', { nonNullable: true });
+  protected readonly experience = new FormControl('', { nonNullable: true });
+  protected readonly status = new FormControl('', { nonNullable: true });
+  protected readonly experienceOptions = [
+    { value: '0', label: 'Fresher (no experience)' },
+    { value: '1', label: '1 year' },
+    { value: '2', label: '2 years' },
+    { value: '3', label: '3 years' },
+    { value: '5', label: '5 years' },
+    { value: '10', label: '10+ years' },
+  ];
 
   protected readonly jobs = signal<Job[]>([]);
   protected readonly meta = signal<PageMeta | null>(null);
-  protected readonly filters = signal<JobFilters>({ countries: [], industries: [] });
+  protected readonly filters = signal<JobFilters>({ countries: [], categories: [], industries: [] });
   protected readonly loading = signal(true);
   protected readonly failed = signal(false);
 
   ngOnInit(): void {
     this.api
       .jobFilters()
-      .pipe(catchError(() => of({ countries: [], industries: [] })))
+      .pipe(catchError(() => of({ countries: [], categories: [], industries: [] } as JobFilters)))
       .subscribe((f) => this.filters.set(f));
 
     // URL query params are the single source of truth, so filtered results are shareable.
@@ -49,18 +59,22 @@ export class JobListComponent implements OnInit {
         map((p) => ({
           search: p.get('search') ?? '',
           country: p.get('country') ?? '',
-          industry: p.get('industry') ?? '',
+          category: p.get('category') ?? '',
+          experience: p.get('experience') ?? '',
+          status: (p.get('status') ?? '') as 'current' | 'upcoming' | '',
           page: Math.max(1, Number(p.get('page')) || 1),
         })),
         tap((q) => {
           this.search.setValue(q.search, { emitEvent: false });
           this.country.setValue(q.country, { emitEvent: false });
-          this.industry.setValue(q.industry, { emitEvent: false });
+          this.category.setValue(q.category, { emitEvent: false });
+          this.experience.setValue(q.experience, { emitEvent: false });
+          this.status.setValue(q.status, { emitEvent: false });
           this.loading.set(true);
           this.failed.set(false);
         }),
         switchMap((q) =>
-          this.api.jobs({ ...q, limit: 12 }).pipe(
+          this.api.jobs({ ...q, experience: q.experience === '' ? '' : Number(q.experience), limit: 12 }).pipe(
             catchError(() => {
               this.failed.set(true);
               return of({ items: [] as Job[], meta: null });
@@ -79,11 +93,13 @@ export class JobListComponent implements OnInit {
       .pipe(debounceTime(350), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
       .subscribe((search) => this.navigate({ search }));
     this.country.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((country) => this.navigate({ country }));
-    this.industry.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((industry) => this.navigate({ industry }));
+    this.category.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((category) => this.navigate({ category }));
+    this.experience.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((experience) => this.navigate({ experience }));
+    this.status.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((status) => this.navigate({ status }));
   }
 
   protected get hasFilters(): boolean {
-    return !!(this.search.value || this.country.value || this.industry.value);
+    return !!(this.search.value || this.country.value || this.category.value || this.experience.value || this.status.value);
   }
 
   protected clear(): void {

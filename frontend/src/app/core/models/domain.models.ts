@@ -1,37 +1,76 @@
-export type JobStatus = 'draft' | 'published' | 'closed';
+/** current = Current Hiring, upcoming = Upcoming Hiring */
+export type JobStatus = 'draft' | 'current' | 'upcoming' | 'closed';
+export type HiringStatus = 'current' | 'upcoming';
+export type GenderCriteria = 'any' | 'male' | 'female';
 export type EmploymentType = 'full_time' | 'contract' | 'part_time';
-export type ApplicationStatus = 'new' | 'reviewed' | 'shortlisted' | 'rejected' | 'hired';
+export type ApplicationStatus = 'pending' | 'under_review' | 'shortlisted' | 'selected' | 'rejected';
 export type EmployerEnquiryStatus = 'new' | 'in_progress' | 'closed';
 export type ContactStatus = 'new' | 'read' | 'replied' | 'archived';
 export type GalleryCategory = 'recruitment' | 'workforce' | 'events' | 'office';
 export type AdminRole = 'super_admin' | 'admin' | 'editor';
 
+export interface EligibilityCriterion {
+  label: string;
+  value: string;
+}
+
 export interface Job {
   id: number;
   slug: string;
   title: string;
+  employerName: string | null;
   country: string;
   city: string | null;
   industry: string;
+  category: string | null;
   employmentType: EmploymentType;
   experience: string;
+  experienceMin: number | null;
+  qualification: string | null;
+  skills: string | null;
+  ageCriteria: string | null;
+  genderCriteria: GenderCriteria | null;
+  languages: string | null;
+  documents: string | null;
+  passportRequired: boolean;
   salary: string | null;
+  currency: string | null;
   vacancies: number | null;
   description: string;
   requirements: string;
   benefits: string | null;
+  accommodation: string | null;
+  food: string | null;
+  workingHours: string | null;
+  contractDuration: string | null;
+  /** Effective status on the website (an auto-open upcoming job becomes current on its hiring date). */
+  hiringStatus: JobStatus;
   isFeatured: boolean;
   applicationDeadline: string | null;
+  jobStartDate: string | null;
+  jobEndDate: string | null;
+  expectedHiringDate: string | null;
+  imageUrl: string | null;
+  instructions: string | null;
   publishedAt: string | null;
+  eligibility?: EligibilityCriterion[];
   // admin-only
   status?: JobStatus;
+  isActive?: boolean;
+  autoOpen?: boolean;
   applicationsCount?: number;
   createdAt?: string;
   updatedAt?: string;
 }
 
+export interface HiringLists {
+  current: Job[];
+  upcoming: Job[];
+}
+
 export interface JobFilters {
   countries: string[];
+  categories: string[];
   industries: string[];
 }
 
@@ -39,16 +78,22 @@ export interface Candidate {
   id: number;
   fullName: string;
   mobile: string;
+  whatsapp: string | null;
   email: string;
+  dateOfBirth: string | null;
+  gender: 'male' | 'female' | 'other' | null;
   qualification: string;
   experienceYears: number;
   currentLocation: string | null;
+  currentCountry: string | null;
   preferredCountry: string;
   preferredCategory: string;
   passportAvailable: boolean | null;
   hasCv: boolean;
   cvOriginalName: string | null;
   cvSize: number | null;
+  hasPassport: boolean;
+  passportOriginalName: string | null;
 }
 
 export interface Application {
@@ -166,6 +211,10 @@ export interface DashboardSummary {
   totals: {
     totalJobs: number;
     activeJobs: number;
+    currentHiring: number;
+    upcomingHiring: number;
+    closedJobs: number;
+    draftJobs: number;
     totalApplications: number;
     newApplications: number;
     applicationsLast7Days: number;
@@ -176,6 +225,7 @@ export interface DashboardSummary {
   };
   applicationTrend: { date: string; count: number }[];
   recentApplications: Application[];
+  recentJobs: Job[];
   recentEnquiries: EmployerEnquiry[];
   recentActivity: { id: number; action: string; entityType: string; entityId: number | null; adminName: string | null; createdAt: string }[];
 }

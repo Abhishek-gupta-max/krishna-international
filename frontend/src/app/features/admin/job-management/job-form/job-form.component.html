@@ -3,15 +3,9 @@
   <div class="admin-head">
     <div>
       <h1>{{ isEdit ? 'Edit job' : 'Add new job' }}</h1>
-      <p>
-        @if (currentStatus(); as st) {
-          Current status: <span class="badge badge--{{ st }}">{{ st }}</span>
-        } @else {
-          Fill in the details confirmed by the employer. Only verified salary and vacancy numbers should be entered.
-        }
-      </p>
+      <p>Fill in the details confirmed by the employer. Everything here appears on the website exactly as entered — leave a field blank if it is not confirmed yet.</p>
     </div>
-    @if (slug() && currentStatus() === 'published') {
+    @if (slug() && (savedStatus() === 'current' || savedStatus() === 'upcoming')) {
       <a class="btn btn--outline btn--sm" [href]="'/jobs/' + slug()" target="_blank" rel="noopener"><app-icon name="external" [size]="16" /> View on website</a>
     }
   </div>
@@ -23,14 +17,82 @@
   @if (loading()) {
     <div class="skeleton" style="height: 480px"></div>
   } @else {
-    <form [formGroup]="form" (ngSubmit)="save(currentStatus() ?? 'published')" novalidate class="panel">
-      <div class="panel__body">
-        <div class="form-grid">
-          <p class="form-legend">Position</p>
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <!-- 1. Status -->
+      <section class="panel">
+        <div class="panel__head"><h2>Hiring status &amp; visibility</h2></div>
+        <div class="panel__body form-grid">
+          <fieldset class="field span-2" style="border: 0; padding: 0; margin: 0">
+            <legend class="label">Job status<span class="req">*</span></legend>
+            <div class="status-cards">
+              <label class="status-card status-card--current">
+                <input type="radio" formControlName="status" value="current" />
+                <strong>Current Hiring</strong><span>Live; accepts applications; shown in the first popup</span>
+              </label>
+              <label class="status-card status-card--upcoming">
+                <input type="radio" formControlName="status" value="upcoming" />
+                <strong>Upcoming Hiring</strong><span>Shown in the second popup; visitors register interest</span>
+              </label>
+              <label class="status-card">
+                <input type="radio" formControlName="status" value="draft" />
+                <strong>Draft</strong><span>Not on the website</span>
+              </label>
+              <label class="status-card">
+                <input type="radio" formControlName="status" value="closed" />
+                <strong>Closed</strong><span>Hiring finished; hidden from the website</span>
+              </label>
+            </div>
+          </fieldset>
+
+          @if (form.controls.status.value === 'upcoming') {
+            <div class="field">
+              <label class="label" for="j-hire">Expected hiring date<span class="opt">(optional)</span></label>
+              <input id="j-hire" class="input" type="date" formControlName="expectedHiringDate" />
+            </div>
+            <div class="field" style="align-self: end">
+              <label class="checkbox">
+                <input type="checkbox" formControlName="autoOpen" />
+                <span>Schedule: move to <strong>Current Hiring</strong> automatically on the expected hiring date</span>
+              </label>
+            </div>
+          }
+
+          <div class="field">
+            <label class="checkbox">
+              <input type="checkbox" formControlName="isActive" />
+              <span>Active — untick to hide this job from the website without changing its status</span>
+            </label>
+          </div>
+          <div class="field">
+            <label class="checkbox">
+              <input type="checkbox" formControlName="isFeatured" />
+              <span>Featured — shown first in lists and popups</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Position -->
+      <section class="panel">
+        <div class="panel__head"><h2>Position</h2></div>
+        <div class="panel__body form-grid">
           <div class="field span-2">
             <label class="label" for="j-title">Job title<span class="req">*</span></label>
             <input id="j-title" class="input" formControlName="title" placeholder="e.g. Electrician" />
             <app-field-error [control]="form.controls.title" label="Job title" />
+          </div>
+          <div class="field">
+            <label class="label" for="j-employer">Company / employer name<span class="opt">(optional)</span></label>
+            <input id="j-employer" class="input" formControlName="employerName" placeholder="Leave blank to keep confidential" />
+          </div>
+          <div class="field">
+            <label class="label" for="j-cat">Job category<span class="opt">(optional)</span></label>
+            <input id="j-cat" class="input" formControlName="category" list="cat-list" placeholder="e.g. Electrician" />
+            <datalist id="cat-list">
+              @for (c of categories; track c) {
+                <option [value]="c"></option>
+              }
+            </datalist>
           </div>
           <div class="field">
             <label class="label" for="j-country">Country<span class="req">*</span></label>
@@ -43,7 +105,7 @@
             <app-field-error [control]="form.controls.country" label="Country" />
           </div>
           <div class="field">
-            <label class="label" for="j-city">City<span class="opt">(optional)</span></label>
+            <label class="label" for="j-city">Job location (city / site)<span class="opt">(optional)</span></label>
             <input id="j-city" class="input" formControlName="city" />
           </div>
           <div class="field">
@@ -65,63 +127,208 @@
             </select>
           </div>
           <div class="field">
-            <label class="label" for="j-exp">Required experience<span class="req">*</span></label>
-            <input id="j-exp" class="input" formControlName="experience" placeholder="e.g. 2–5 years" />
-            <app-field-error [control]="form.controls.experience" label="Experience" />
-          </div>
-          <div class="field">
-            <label class="label" for="j-deadline">Application deadline<span class="opt">(optional)</span></label>
-            <input id="j-deadline" class="input" type="date" formControlName="applicationDeadline" />
-            <span class="hint">The job is hidden from the website after this date.</span>
-          </div>
-
-          <p class="form-legend">Verified terms — leave blank if not yet confirmed</p>
-          <div class="field">
-            <label class="label" for="j-salary">Salary<span class="opt">(optional)</span></label>
-            <input id="j-salary" class="input" formControlName="salary" placeholder="e.g. AED 1,800 – 2,200 per month" />
-          </div>
-          <div class="field">
             <label class="label" for="j-vac">Number of vacancies<span class="opt">(optional)</span></label>
             <input id="j-vac" class="input" type="number" min="1" formControlName="vacancies" />
             <app-field-error [control]="form.controls.vacancies" label="Vacancies" />
           </div>
+          <div class="field">
+            <label class="label" for="j-salary">Salary / salary range<span class="opt">(optional)</span></label>
+            <div style="display: grid; grid-template-columns: 110px 1fr; gap: 8px">
+              <select class="select" formControlName="currency" aria-label="Currency">
+                <option value="">Currency</option>
+                @for (c of currencies; track c) {
+                  <option [value]="c">{{ c }}</option>
+                }
+              </select>
+              <input id="j-salary" class="input" formControlName="salary" placeholder="e.g. 1,800 – 2,200 per month" />
+            </div>
+            <span class="hint">Only enter a salary confirmed by the employer.</span>
+          </div>
+        </div>
+      </section>
 
-          <p class="form-legend">Details</p>
+      <!-- 3. Requirements -->
+      <section class="panel">
+        <div class="panel__head"><h2>Candidate requirements</h2></div>
+        <div class="panel__body form-grid">
+          <div class="field">
+            <label class="label" for="j-qual">Required qualification<span class="opt">(optional)</span></label>
+            <input id="j-qual" class="input" formControlName="qualification" list="qual-list" placeholder="e.g. ITI Electrician" />
+            <datalist id="qual-list">
+              @for (q of qualifications; track q) {
+                <option [value]="q"></option>
+              }
+            </datalist>
+          </div>
+          <div class="field">
+            <label class="label" for="j-exp">Required experience<span class="req">*</span></label>
+            <div style="display: grid; grid-template-columns: 1fr 120px; gap: 8px">
+              <input id="j-exp" class="input" formControlName="experience" placeholder="e.g. 2–5 years" />
+              <input class="input" type="number" min="0" max="40" formControlName="experienceMin" placeholder="Min yrs" aria-label="Minimum years of experience" />
+            </div>
+            <span class="hint">Minimum years powers the website's experience filter.</span>
+            <app-field-error [control]="form.controls.experience" label="Experience" />
+          </div>
+          <div class="field">
+            <label class="label" for="j-age">Age criteria<span class="opt">(optional)</span></label>
+            <input id="j-age" class="input" formControlName="ageCriteria" placeholder="e.g. 21–40 years" />
+          </div>
+          <div class="field">
+            <label class="label" for="j-gender">Gender criteria<span class="opt">(optional)</span></label>
+            <select id="j-gender" class="select" formControlName="genderCriteria">
+              <option value="">Not specified</option>
+              <option value="any">Any</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+            <span class="hint">Use only when legally and operationally required by the employer.</span>
+          </div>
+          <div class="field">
+            <label class="label" for="j-lang">Language requirements<span class="opt">(optional)</span></label>
+            <input id="j-lang" class="input" formControlName="languages" placeholder="e.g. Basic English or Hindi" />
+          </div>
+          <div class="field" style="align-self: end">
+            <label class="checkbox">
+              <input type="checkbox" formControlName="passportRequired" />
+              <span>Applicants must upload a passport copy</span>
+            </label>
+          </div>
+          <div class="field span-2">
+            <label class="label" for="j-skills">Required skills<span class="opt">(optional)</span></label>
+            <textarea id="j-skills" class="textarea" rows="3" formControlName="skills" placeholder="One skill per line"></textarea>
+          </div>
+          <div class="field span-2">
+            <label class="label" for="j-docs">Required documents<span class="opt">(optional)</span></label>
+            <textarea id="j-docs" class="textarea" rows="3" formControlName="documents" placeholder="One document per line, e.g. Passport (6+ months validity)"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Eligibility -->
+      <section class="panel">
+        <div class="panel__head">
+          <h2>Eligibility criteria</h2>
+        </div>
+        <div class="panel__body" style="display: grid; gap: 14px">
+          <p class="note">Shown as a checklist on the job page. Add, edit or remove any criterion for this job.</p>
+          <div class="elig" formArrayName="eligibility">
+            @for (row of eligibility.controls; track row; let i = $index) {
+              <div class="elig__row" [formGroupName]="i">
+                <input class="input" formControlName="label" placeholder="Criterion, e.g. Age" [attr.aria-label]="'Criterion ' + (i + 1)" />
+                <input class="input elig__value" formControlName="value" placeholder="Requirement, e.g. 21–40 years" [attr.aria-label]="'Requirement ' + (i + 1)" />
+                <button type="button" class="icon-btn" (click)="removeCriterion(i)" [attr.aria-label]="'Remove criterion ' + (i + 1)" title="Remove">
+                  <app-icon name="trash" [size]="16" />
+                </button>
+              </div>
+            } @empty {
+              <p class="note">No criteria yet.</p>
+            }
+          </div>
+          <div class="presets">
+            @for (p of presets; track p) {
+              <button type="button" (click)="addCriterion(p)">+ {{ p }}</button>
+            }
+            <button type="button" (click)="addCriterion()">+ Custom</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Description -->
+      <section class="panel">
+        <div class="panel__head"><h2>Description</h2></div>
+        <div class="panel__body form-grid">
           <div class="field span-2">
             <label class="label" for="j-desc">Job description<span class="req">*</span></label>
-            <textarea id="j-desc" class="textarea" rows="6" formControlName="description" placeholder="Duties, working hours, site details…"></textarea>
+            <textarea id="j-desc" class="textarea" rows="6" formControlName="description" placeholder="Duties, site details…"></textarea>
             <span class="hint">Line breaks are preserved on the website.</span>
             <app-field-error [control]="form.controls.description" label="Description" />
           </div>
           <div class="field span-2">
-            <label class="label" for="j-req">Requirements<span class="req">*</span></label>
-            <textarea id="j-req" class="textarea" rows="5" formControlName="requirements" placeholder="One requirement per line"></textarea>
+            <label class="label" for="j-req">Responsibilities &amp; requirements<span class="req">*</span></label>
+            <textarea id="j-req" class="textarea" rows="5" formControlName="requirements" placeholder="One per line"></textarea>
             <app-field-error [control]="form.controls.requirements" label="Requirements" />
           </div>
           <div class="field span-2">
-            <label class="label" for="j-ben">Benefits &amp; terms<span class="opt">(optional)</span></label>
-            <textarea id="j-ben" class="textarea" rows="4" formControlName="benefits" placeholder="Accommodation, food, transport, contract duration…"></textarea>
-          </div>
-          <div class="field span-2">
-            <label class="checkbox">
-              <input type="checkbox" formControlName="isFeatured" />
-              <span>Feature this job (shown first on the home page and jobs list)</span>
-            </label>
+            <label class="label" for="j-ben">Benefits<span class="opt">(optional)</span></label>
+            <textarea id="j-ben" class="textarea" rows="3" formControlName="benefits" placeholder="One benefit per line"></textarea>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div class="admin-pager" style="justify-content: flex-end">
+      <!-- 6. Terms & dates -->
+      <section class="panel">
+        <div class="panel__head"><h2>Terms &amp; dates</h2></div>
+        <div class="panel__body form-grid">
+          <div class="field">
+            <label class="label" for="j-acc">Accommodation<span class="opt">(optional)</span></label>
+            <input id="j-acc" class="input" formControlName="accommodation" placeholder="e.g. Provided by company" />
+          </div>
+          <div class="field">
+            <label class="label" for="j-food">Food facilities<span class="opt">(optional)</span></label>
+            <input id="j-food" class="input" formControlName="food" placeholder="e.g. Food allowance / provided" />
+          </div>
+          <div class="field">
+            <label class="label" for="j-hours">Working hours<span class="opt">(optional)</span></label>
+            <input id="j-hours" class="input" formControlName="workingHours" placeholder="e.g. 8 hours/day, 6 days/week" />
+          </div>
+          <div class="field">
+            <label class="label" for="j-contract">Contract duration<span class="opt">(optional)</span></label>
+            <input id="j-contract" class="input" formControlName="contractDuration" placeholder="e.g. 2 years (renewable)" />
+          </div>
+          <div class="field">
+            <label class="label" for="j-deadline">Application deadline<span class="opt">(optional)</span></label>
+            <input id="j-deadline" class="input" type="date" formControlName="applicationDeadline" />
+            <span class="hint">A Current Hiring job leaves the website after this date.</span>
+          </div>
+          <div class="field">
+            <label class="label" for="j-start">Job start date<span class="opt">(optional)</span></label>
+            <input id="j-start" class="input" type="date" formControlName="jobStartDate" />
+          </div>
+          <div class="field">
+            <label class="label" for="j-end">Job end date<span class="opt">(optional)</span></label>
+            <input id="j-end" class="input" type="date" formControlName="jobEndDate" />
+          </div>
+          <div class="field span-2">
+            <label class="label" for="j-instr">Additional instructions<span class="opt">(optional)</span></label>
+            <textarea id="j-instr" class="textarea" rows="3" formControlName="instructions" placeholder="e.g. Bring original documents to the interview"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Banner -->
+      <section class="panel">
+        <div class="panel__head"><h2>Job image / banner</h2></div>
+        <div class="panel__body banner">
+          @if (imagePreview()) {
+            <img [src]="imagePreview()" alt="New banner preview" />
+          } @else if (imageUrl()) {
+            <img [src]="imageUrl()" alt="Current banner" />
+          }
+          <div class="btn-row">
+            <label class="btn btn--outline btn--sm" style="cursor: pointer">
+              <app-icon name="upload" [size]="16" /> {{ imageUrl() || imagePreview() ? 'Change image' : 'Choose image' }}
+              <input #imgInput type="file" accept="image/jpeg,image/png,image/webp" (change)="onImage($event)" hidden />
+            </label>
+            @if (imagePreview()) {
+              <button type="button" class="btn btn--ghost btn--sm" (click)="clearNewImage(imgInput)">Cancel new image</button>
+            } @else if (imageUrl()) {
+              <button type="button" class="btn btn--ghost btn--sm" (click)="removeSavedImage()">Remove image</button>
+            }
+          </div>
+          @if (imageError()) {
+            <p class="error-text" role="alert">{{ imageError() }}</p>
+          }
+          <p class="note">JPG, PNG or WEBP, up to 6 MB. Wide images (about 1600 × 700) look best. The image is uploaded when you save.</p>
+        </div>
+      </section>
+
+      <div class="admin-pager" style="justify-content: flex-end; position: sticky; bottom: 0; background: var(--grey-50); padding: 12px 0; z-index: 2">
         <a routerLink="/admin/jobs" class="btn btn--ghost">Cancel</a>
-        <button type="button" class="btn btn--outline" (click)="save('draft')" [disabled]="saving()">Save as draft</button>
-        @if (isEdit && currentStatus() !== 'closed') {
-          <button type="button" class="btn btn--outline" (click)="save('closed')" [disabled]="saving()">Save &amp; close vacancy</button>
-        }
-        <button type="button" class="btn" (click)="save('published')" [disabled]="saving()">
+        <button type="submit" class="btn" [disabled]="saving()">
           @if (saving()) {
             <span class="spinner" aria-hidden="true"></span>
           }
-          {{ currentStatus() === 'published' ? 'Save changes' : 'Save & publish' }}
+          {{ isEdit ? 'Save changes' : 'Create job' }}
         </button>
       </div>
     </form>

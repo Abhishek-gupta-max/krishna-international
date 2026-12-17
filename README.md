@@ -115,4 +115,4 @@ During development the full flow was also verified against a real database: 50 A
 
 > **Regulatory note:** The company is a Recruiting Agent registered with the Ministry of External Affairs under the Emigration Act, 1983 (RC No. B-3411/UP/PER/100/5/11417/2026, as confirmed by the company). The site also shows the separate Uttar Pradesh Shop & Establishment registration (UPSA59017079). Both values are editable in Admin → Company settings; keep the RC number current when the registration is renewed.
 
-See **docs/DEPLOYMENT.md** for production deployment, **docs/API_DOCUMENTATION.md** for endpoints and **docs/DATABASE_SCHEMA.md** for the data model.
+See **docs/JOB_MANAGEMENT.md** for Current/Upcoming Hiring, eligibility criteria, the hiring popups and admin password reset. See **docs/DEPLOYMENT.md** for production deployment, **docs/API_DOCUMENTATION.md** for endpoints and **docs/DATABASE_SCHEMA.md** for the data model.

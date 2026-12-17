@@ -29,12 +29,17 @@ export function mediaUrl(path: string): string {
 }
 
 /** Convert a plain object to multipart FormData (for file uploads). */
-export function toFormData(obj: Record<string, unknown>, file?: { field: string; file: File | null }): FormData {
+export function toFormData(
+  obj: Record<string, unknown>,
+  files?: { field: string; file: File | null } | { field: string; file: File | null }[]
+): FormData {
   const fd = new FormData();
   for (const [key, value] of Object.entries(obj)) {
     if (value === undefined || value === null) continue;
     fd.append(key, String(value));
   }
-  if (file?.file) fd.append(file.field, file.file, file.file.name);
+  for (const f of Array.isArray(files) ? files : files ? [files] : []) {
+    if (f.file) fd.append(f.field, f.file, f.file.name);
+  }
   return fd;
 }

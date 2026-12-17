@@ -4,9 +4,10 @@ const { query } = require('../config/database');
 const { likeTerm } = require('../utils/helpers');
 
 const SELECT = `
-  SELECT a.*, c.id AS candidate_id, c.full_name, c.mobile, c.email, c.qualification, c.experience_years,
-         c.current_location, c.preferred_country, c.preferred_category, c.passport_available,
-         c.cv_path, c.cv_original_name, c.cv_mime, c.cv_size,
+  SELECT a.*, c.id AS candidate_id, c.full_name, c.mobile, c.whatsapp, c.email, c.date_of_birth, c.gender,
+         c.qualification, c.experience_years, c.current_location, c.current_country, c.preferred_country,
+         c.preferred_category, c.passport_available, c.cv_path, c.cv_original_name, c.cv_mime, c.cv_size,
+         c.passport_path, c.passport_original_name, c.passport_mime,
          j.title AS job_title, j.country AS job_country, j.slug AS job_slug
   FROM applications a
   JOIN candidates c ON c.id = a.candidate_id
@@ -16,23 +17,32 @@ const SELECT = `
 async function createWithCandidate(conn, candidate, application) {
   const [cRes] = await conn.query(
     `INSERT INTO candidates
-      (full_name, mobile, email, qualification, experience_years, current_location, preferred_country,
-       preferred_category, passport_available, cv_path, cv_original_name, cv_mime, cv_size)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      (full_name, mobile, whatsapp, email, date_of_birth, gender, qualification, experience_years, current_location,
+       current_country, preferred_country, preferred_category, passport_available, cv_path, cv_original_name, cv_mime,
+       cv_size, passport_path, passport_original_name, passport_mime, passport_size)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       candidate.fullName,
       candidate.mobile,
+      candidate.whatsapp ?? null,
       candidate.email,
+      candidate.dateOfBirth ?? null,
+      candidate.gender ?? null,
       candidate.qualification,
       candidate.experienceYears,
       candidate.currentLocation,
+      candidate.currentCountry ?? null,
       candidate.preferredCountry,
       candidate.preferredCategory,
-      candidate.passportAvailable === null ? null : candidate.passportAvailable ? 1 : 0,
+      candidate.passportAvailable === null || candidate.passportAvailable === undefined ? null : candidate.passportAvailable ? 1 : 0,
       candidate.cvPath,
       candidate.cvOriginalName,
       candidate.cvMime,
       candidate.cvSize,
+      candidate.passportPath ?? null,
+      candidate.passportOriginalName ?? null,
+      candidate.passportMime ?? null,
+      candidate.passportSize ?? null,
     ]
   );
   const [aRes] = await conn.query(
@@ -83,7 +93,7 @@ async function softDelete(id) {
 
 async function stats() {
   const [row] = await query(
-    `SELECT COUNT(*) AS total, SUM(status = 'new') AS new_count,
+    `SELECT COUNT(*) AS total, SUM(status = 'pending') AS new_count,
             SUM(created_at >= UTC_TIMESTAMP() - INTERVAL 7 DAY) AS last7
      FROM applications WHERE deleted_at IS NULL`
   );

@@ -36,13 +36,13 @@ import { IconComponent } from '../icon/icon.component';
     .page-header__img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
     .page-header--image::before {
       content: ''; position: absolute; inset: 0; z-index: -1;
-      background: linear-gradient(90deg, rgba(6,20,39,.95) 0%, rgba(11,37,69,.86) 45%, rgba(11,37,69,.55) 100%);
+      background: linear-gradient(90deg, rgba(6, 30, 66,.95) 0%, rgba(9, 43, 92,.86) 45%, rgba(9, 43, 92,.55) 100%);
     }
-    @media (max-width: 767.98px) { .page-header--image::before { background: rgba(8,26,50,.86); } }
+    @media (max-width: 767.98px) { .page-header--image::before { background: rgba(7, 34, 72,.86); } }
     /* Decorative gold rings on plain banners */
     .page-header:not(.page-header--image)::before {
       content: ''; position: absolute; z-index: -1; right: -120px; top: -140px; width: 380px; height: 380px;
-      border-radius: 50%; border: 56px solid rgba(176,141,87,.08);
+      border-radius: 50%; border: 56px solid rgba(245, 185, 0,.08);
     }
     .page-header__inner { position: relative; padding-block: clamp(3rem, 2rem + 4vw, 5.5rem); }
     .page-header h1 { max-width: 820px; margin: var(--sp-5) 0 var(--sp-4); color: #fff; letter-spacing: -0.025em; text-wrap: balance; }

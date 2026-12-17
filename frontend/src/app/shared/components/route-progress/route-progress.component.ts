@@ -15,7 +15,7 @@ import { NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Rout
     .bar {
       position: fixed; top: 0; left: 0; z-index: 1500; height: 3px; width: 0; opacity: 0; pointer-events: none;
       background: linear-gradient(90deg, var(--gold-500), var(--gold-300));
-      box-shadow: 0 0 10px rgba(176, 141, 87, .6);
+      box-shadow: 0 0 10px rgba(245, 185, 0, .6);
     }
     .bar.is-loading { opacity: 1; width: 80%; transition: width 6s cubic-bezier(.1, .7, .2, 1), opacity .15s ease; }
     .bar.is-done { opacity: 0; width: 100%; transition: width .2s ease, opacity .35s ease .2s; }

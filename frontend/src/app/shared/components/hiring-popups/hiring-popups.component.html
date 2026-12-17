@@ -1,0 +1,104 @@
+@if (stage() !== 'none') {
+  <div class="overlay" [class.is-leaving]="leaving()" (click)="close()" aria-hidden="true"></div>
+
+  <div class="wrap" [class.is-leaving]="leaving()">
+    @if (stage() === 'current') {
+      <!-- ================= POPUP 1: CURRENT HIRING ================= -->
+      <section #dialog class="popup popup--current" role="dialog" aria-modal="true" aria-labelledby="hp-current-title" aria-describedby="hp-current-sub">
+        <header class="popup__head">
+          <button type="button" class="popup__x" (click)="close()" aria-label="Close current hiring" data-autofocus>
+            <app-icon name="close" [size]="20" />
+          </button>
+          <span class="live"><span class="live__dot" aria-hidden="true"></span> Hiring now</span>
+          <h2 id="hp-current-title">Current Hiring</h2>
+          <p id="hp-current-sub">Exciting Overseas Job Opportunities Are Available!</p>
+        </header>
+
+        <div class="popup__body">
+          <ul class="jobs" [class.jobs--single]="current().length === 1">
+            @for (j of current(); track j.id) {
+              <li class="job">
+                <div class="job__head">
+                  <h3>{{ j.title }}</h3>
+                  <p><app-icon name="globe" [size]="14" /> {{ j.city ? j.city + ', ' : '' }}{{ j.country }}</p>
+                </div>
+                <dl class="facts">
+                  @if (salary(j); as s) {
+                    <div class="facts__wide"><dt>Salary</dt><dd class="money">{{ s }}</dd></div>
+                  }
+                  @if (j.vacancies) {
+                    <div><dt>Vacancies</dt><dd>{{ j.vacancies }}</dd></div>
+                  }
+                  <div><dt>Experience</dt><dd>{{ j.experience }}</dd></div>
+                  @if (j.qualification) {
+                    <div><dt>Qualification</dt><dd>{{ j.qualification }}</dd></div>
+                  }
+                  <div><dt>Apply by</dt><dd>{{ j.applicationDeadline ? (j.applicationDeadline | date: 'd MMM y') : 'Open' }}</dd></div>
+                </dl>
+                <div class="job__actions">
+                  <a [href]="'/jobs/' + j.slug" class="btn btn--outline btn--sm" (click)="$event.preventDefault(); go(['/jobs', j.slug])">View details</a>
+                  <a [href]="'/jobs/' + j.slug + '#apply'" class="btn btn--sm" (click)="$event.preventDefault(); go(['/jobs', j.slug], { fragment: 'apply' })">Apply now</a>
+                </div>
+              </li>
+            }
+          </ul>
+        </div>
+
+        <footer class="popup__foot">
+          <a href="/jobs?status=current" class="link-arrow" (click)="$event.preventDefault(); go(['/jobs'], { queryParams: { status: 'current' } })">
+            View all current openings <app-icon name="arrow" [size]="16" />
+          </a>
+          <button type="button" class="btn btn--ghost btn--sm" (click)="close()">Close</button>
+        </footer>
+      </section>
+    } @else {
+      <!-- ================= POPUP 2: UPCOMING HIRING ================= -->
+      <section #dialog class="popup popup--upcoming" role="dialog" aria-modal="true" aria-labelledby="hp-up-title" aria-describedby="hp-up-sub">
+        <header class="popup__head">
+          <button type="button" class="popup__x" (click)="close()" aria-label="Close upcoming hiring" data-autofocus>
+            <app-icon name="close" [size]="20" />
+          </button>
+          <span class="soon"><app-icon name="calendar" [size]="16" /> Coming soon</span>
+          <h2 id="hp-up-title">Upcoming Hiring</h2>
+          <p id="hp-up-sub">Get Ready for Upcoming International Job Opportunities!</p>
+        </header>
+
+        <div class="popup__body">
+          <ul class="jobs" [class.jobs--single]="upcoming().length === 1">
+            @for (j of upcoming(); track j.id) {
+              <li class="job">
+                <div class="job__head">
+                  <h3>{{ j.title }}</h3>
+                  <p><app-icon name="globe" [size]="14" /> {{ j.city ? j.city + ', ' : '' }}{{ j.country }}</p>
+                </div>
+                <dl class="facts">
+                  @if (salary(j); as s) {
+                    <div class="facts__wide"><dt>Expected salary</dt><dd class="money">{{ s }}</dd></div>
+                  }
+                  @if (j.vacancies) {
+                    <div><dt>Expected vacancies</dt><dd>{{ j.vacancies }}</dd></div>
+                  }
+                  @if (j.qualification) {
+                    <div><dt>Qualification</dt><dd>{{ j.qualification }}</dd></div>
+                  }
+                  <div><dt>Expected hiring</dt><dd>{{ j.expectedHiringDate ? (j.expectedHiringDate | date: 'd MMM y') : 'To be announced' }}</dd></div>
+                </dl>
+                <div class="job__actions">
+                  <a [href]="'/jobs/' + j.slug" class="btn btn--outline btn--sm" (click)="$event.preventDefault(); go(['/jobs', j.slug])">View details</a>
+                  <a href="/candidates" class="btn btn--gold btn--sm" (click)="$event.preventDefault(); go(['/candidates'], { queryParams: { interest: j.title } })">Register interest</a>
+                </div>
+              </li>
+            }
+          </ul>
+        </div>
+
+        <footer class="popup__foot">
+          <a href="/jobs?status=upcoming" class="link-arrow" (click)="$event.preventDefault(); go(['/jobs'], { queryParams: { status: 'upcoming' } })">
+            View all upcoming hiring <app-icon name="arrow" [size]="16" />
+          </a>
+          <button type="button" class="btn btn--ghost btn--sm" (click)="close()">Close</button>
+        </footer>
+      </section>
+    }
+  </div>
+}

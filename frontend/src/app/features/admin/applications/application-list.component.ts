@@ -113,7 +113,7 @@ export class ApplicationListComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly statuses = ['new', 'reviewed', 'shortlisted', 'rejected', 'hired'];
+  protected readonly statuses = ['pending', 'under_review', 'shortlisted', 'selected', 'rejected'];
   protected readonly search = new FormControl('', { nonNullable: true });
   protected readonly status = new FormControl('', { nonNullable: true });
   protected readonly source = new FormControl('', { nonNullable: true });

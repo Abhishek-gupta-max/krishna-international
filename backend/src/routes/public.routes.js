@@ -16,10 +16,18 @@ router.get('/settings/public', h(settings.getPublic));
 
 router.get('/jobs', validate(v.jobPublicQuery, 'query'), h(jobs.listPublic));
 router.get('/jobs/filters', h(jobs.filters));
+// Current Hiring / Upcoming Hiring lists for the popups and home page.
+router.get('/jobs/hiring', h(jobs.hiring));
 router.get('/jobs/:slug', validate(v.slugParam, 'params'), h(jobs.getBySlug));
 
-// Candidate registration and job applications (multipart/form-data with optional `cv` file).
-router.post('/applications', formLimiter, upload.single('cv', 'cv'), validate(v.candidateApplication), h(applications.submit));
+// Candidate registration and job applications (multipart/form-data with optional `cv` and `passport` files).
+router.post(
+  '/applications',
+  formLimiter,
+  upload.fields([{ kind: 'cv', field: 'cv' }, { kind: 'passport', field: 'passport' }]),
+  validate(v.candidateApplication),
+  h(applications.submit)
+);
 
 router.post('/employer-enquiries', formLimiter, validate(v.employerEnquiry), h(enquiries.createEmployer));
 router.post('/contact', formLimiter, validate(v.contactEnquiry), h(enquiries.createContact));

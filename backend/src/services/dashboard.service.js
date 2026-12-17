@@ -5,11 +5,11 @@ const applicationRepository = require('../repositories/application.repository');
 const employerRepository = require('../repositories/employer.repository');
 const contactRepository = require('../repositories/contact.repository');
 const auditRepository = require('../repositories/audit.repository');
-const { mapApplication, mapEmployerEnquiry } = require('../models');
+const { mapApplication, mapEmployerEnquiry, mapJob } = require('../models');
 
 /** All dashboard figures are computed live from MySQL. */
 async function summary() {
-  const [jobs, applications, employers, contacts, recentApps, recentEnquiries, daily, activity] = await Promise.all([
+  const [jobs, applications, employers, contacts, recentApps, recentEnquiries, daily, activity, recentJobs] = await Promise.all([
     jobRepository.stats(),
     applicationRepository.stats(),
     employerRepository.stats(),
@@ -18,6 +18,7 @@ async function summary() {
     employerRepository.recent(6),
     applicationRepository.dailyCounts(14),
     auditRepository.recent(8),
+    jobRepository.recent(5),
   ]);
 
   // Fill missing days with zero so the trend has 14 points.
@@ -35,6 +36,10 @@ async function summary() {
     totals: {
       totalJobs: jobs.total,
       activeJobs: jobs.active,
+      currentHiring: jobs.current,
+      upcomingHiring: jobs.upcoming,
+      closedJobs: jobs.closed,
+      draftJobs: jobs.draft,
       totalApplications: applications.total,
       newApplications: applications.new,
       applicationsLast7Days: applications.last7Days,
@@ -45,6 +50,7 @@ async function summary() {
     },
     applicationTrend: trend,
     recentApplications: recentApps.map(mapApplication),
+    recentJobs: recentJobs.map((r) => mapJob(r, { admin: true })),
     recentEnquiries: recentEnquiries.map(mapEmployerEnquiry),
     recentActivity: activity.map((a) => ({
       id: a.id,

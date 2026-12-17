@@ -16,18 +16,18 @@
   gap: 10px;
   height: 52px;
   padding: 0 18px 0 7px;
-  border: 1px solid rgba(216, 196, 160, 0.45);
+  border: 1px solid rgba(255, 214, 102, 0.45);
   border-radius: var(--radius-pill);
   background: var(--gradient-navy);
   color: #fff;
   font: 600 0.9375rem/1 var(--font-sans);
   cursor: pointer;
-  box-shadow: 0 10px 26px -8px rgba(6, 20, 39, 0.55);
+  box-shadow: 0 10px 26px -8px rgba(6, 30, 66, 0.55);
   animation: ai-launch-in 500ms var(--ease) both;
   transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 
-  &:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -8px rgba(6, 20, 39, 0.6); }
-  &:focus-visible { box-shadow: var(--focus-ring), 0 10px 26px -8px rgba(6, 20, 39, 0.55); }
+  &:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -8px rgba(6, 30, 66, 0.6); }
+  &:focus-visible { box-shadow: var(--focus-ring), 0 10px 26px -8px rgba(6, 30, 66, 0.55); }
 
   &__dot {
     position: absolute;
@@ -70,7 +70,7 @@
   border: 1px solid var(--grey-200);
   border-radius: var(--radius-lg);
   background: #fff;
-  box-shadow: 0 30px 60px -20px rgba(6, 20, 39, 0.45), 0 8px 18px -8px rgba(6, 20, 39, 0.2);
+  box-shadow: 0 30px 60px -20px rgba(6, 30, 66, 0.45), 0 8px 18px -8px rgba(6, 30, 66, 0.2);
   animation: ai-open 260ms var(--ease) both;
 
   @media (max-width: 639.98px) {
@@ -151,7 +151,7 @@
       font: inherit;
       font-size: 16px; // avoids iOS zoom
       color: var(--ink);
-      &:focus { outline: none; border-color: var(--navy-700); box-shadow: 0 0 0 3px rgba(29, 67, 116, 0.14); }
+      &:focus { outline: none; border-color: var(--navy-700); box-shadow: 0 0 0 3px rgba(26, 76, 143, 0.14); }
     }
   }
 
@@ -253,7 +253,7 @@
     color: var(--navy-900);
     cursor: pointer;
     transition: background-color var(--dur) var(--ease), transform var(--dur) var(--ease);
-    &:hover { background: #efe3cc; transform: translateY(-1px); }
+    &:hover { background: #ffeeb3; transform: translateY(-1px); }
   }
 }
 
@@ -329,7 +329,7 @@
 .mic {
   background: var(--gold-100);
   color: var(--gold-600);
-  &:hover { background: #efe3cc; }
+  &:hover { background: #ffeeb3; }
   &.is-on {
     background: #e5484d;
     color: #fff;

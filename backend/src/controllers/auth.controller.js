@@ -26,4 +26,14 @@ async function logout(req, res) {
   ok(res, null, 'Signed out');
 }
 
-module.exports = { login, me, changePassword, logout };
+async function forgotPassword(req, res) {
+  await authService.requestPasswordReset(req.body.email);
+  ok(res, null, 'If an admin account exists for that email, a password reset link has been sent.');
+}
+
+async function resetPassword(req, res) {
+  await authService.resetPassword(req.body.token, req.body.newPassword);
+  ok(res, null, 'Your password has been changed. Please sign in with your new password.');
+}
+
+module.exports = { login, me, changePassword, logout, forgotPassword, resetPassword };

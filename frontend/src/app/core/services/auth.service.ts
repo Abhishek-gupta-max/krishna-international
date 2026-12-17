@@ -64,6 +64,14 @@ export class AuthService {
   }
 
   /** Notify the API (for the audit log) and clear the local session. */
+  forgotPassword(email: string): Observable<ApiResponse<null>> {
+    return this.http.post<ApiResponse<null>>(`${API}/auth/forgot-password`, { email });
+  }
+
+  resetPassword(token: string, newPassword: string): Observable<ApiResponse<null>> {
+    return this.http.post<ApiResponse<null>>(`${API}/auth/reset-password`, { token, newPassword });
+  }
+
   logout(): Observable<unknown> {
     const req = this.http.post(`${API}/auth/logout`, {});
     return req.pipe(tap({ finalize: () => this.clearSession() }));

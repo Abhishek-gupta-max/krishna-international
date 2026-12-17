@@ -193,7 +193,7 @@ import { RevealDirective } from '../../shared/directives/reveal.directive';
       border: 1px solid var(--hairline-light); border-radius: var(--radius-lg); background: rgba(255,255,255,.04);
       transition: transform var(--dur-slow) var(--ease), background-color var(--dur) var(--ease), border-color var(--dur) var(--ease);
     }
-    .vm__item:hover { transform: translateY(-4px); background: rgba(255,255,255,.07); border-color: rgba(216,196,160,.4); }
+    .vm__item:hover { transform: translateY(-4px); background: rgba(255,255,255,.07); border-color: rgba(255, 214, 102,.4); }
     .vm__text { margin: 0; font-family: var(--font-serif); font-size: var(--fs-xl); line-height: 1.5; color: #fff; }
     .people { display: grid; gap: var(--sp-4); margin-top: var(--sp-5); }
     .person {

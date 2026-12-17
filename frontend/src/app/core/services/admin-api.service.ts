@@ -25,7 +25,7 @@ export interface ListQuery {
   [key: string]: unknown;
 }
 
-export type JobInput = Omit<Job, 'id' | 'slug' | 'publishedAt' | 'applicationsCount' | 'createdAt' | 'updatedAt'>;
+export type JobInput = Omit<Job, 'id' | 'slug' | 'publishedAt' | 'applicationsCount' | 'createdAt' | 'updatedAt' | 'hiringStatus' | 'imageUrl'>;
 
 /** Endpoints used by the admin panel. All require an authenticated session. */
 @Injectable({ providedIn: 'root' })
@@ -54,6 +54,15 @@ export class AdminApiService {
   setJobStatus(id: number, status: JobStatus): Observable<Job> {
     return this.http.patch<ApiResponse<Job>>(`${this.base}/jobs/${id}/status`, { status }).pipe(unwrap());
   }
+  setJobActive(id: number, isActive: boolean): Observable<Job> {
+    return this.http.patch<ApiResponse<Job>>(`${this.base}/jobs/${id}/active`, { isActive }).pipe(unwrap());
+  }
+  uploadJobImage(id: number, file: File): Observable<Job> {
+    return this.http.post<ApiResponse<Job>>(`${this.base}/jobs/${id}/image`, toFormData({}, { field: 'image', file })).pipe(unwrap());
+  }
+  removeJobImage(id: number): Observable<Job> {
+    return this.http.delete<ApiResponse<Job>>(`${this.base}/jobs/${id}/image`).pipe(unwrap());
+  }
   deleteJob(id: number): Observable<unknown> {
     return this.http.delete(`${this.base}/jobs/${id}`);
   }
@@ -73,6 +82,9 @@ export class AdminApiService {
   }
   downloadCv(id: number): Observable<Blob> {
     return this.http.get(`${this.base}/applications/${id}/cv`, { responseType: 'blob' });
+  }
+  downloadPassport(id: number): Observable<Blob> {
+    return this.http.get(`${this.base}/applications/${id}/passport`, { responseType: 'blob' });
   }
 
   // Employer enquiries

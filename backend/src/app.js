@@ -63,6 +63,12 @@ app.use(
   })
 );
 
+// Public job banner images (re-encoded WebP). Passports and CVs are never served statically.
+app.use(
+  '/uploads/jobs',
+  express.static(path.join(env.uploads.root, 'jobs'), { maxAge: '30d', immutable: true, index: false, dotfiles: 'deny' })
+);
+
 app.use('/api', apiLimiter, routes);
 
 app.get('/', (req, res) => res.json({ success: true, message: 'Krishna International Overseas Services API', data: { docs: '/api/health' } }));

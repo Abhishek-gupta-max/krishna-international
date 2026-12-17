@@ -1,28 +1,32 @@
 // Design tokens. Every colour, font, spacing and radius used in the UI comes from here.
 :root {
-  // Brand
-  --navy-950: #061427;
-  --navy-900: #0b2545;
-  --navy-800: #13315c;
-  --navy-700: #1d4374;
-  --navy-100: #e7ecf3;
-  --navy-50: #f2f5f9;
-  --gold-600: #96753f;
-  --gold-500: #b08d57;
-  --gold-300: #d8c4a0;
-  --gold-100: #f5efe4;
+  // Brand — from the logo: navy #092B5C, teal #159B91, golden yellow #F5B900
+  --navy-950: #061e42;
+  --navy-900: #092b5c;
+  --navy-800: #0f3a75;
+  --navy-700: #1a4c8f;
+  --navy-100: #e3eaf4;
+  --navy-50: #eef3fa;
+  --teal-600: #0e7f77; // teal text on white (AA)
+  --teal-500: #159b91;
+  --teal-300: #7fd3cc;
+  --teal-100: #e3f5f3;
+  --gold-600: #8c6a00; // dark gold for text on white (AA)
+  --gold-500: #f5b900;
+  --gold-300: #ffd666;
+  --gold-100: #fff6d6;
 
   // Neutrals
   --white: #ffffff;
-  --grey-25: #fafbfc;
-  --grey-50: #f5f6f8;
-  --grey-100: #eceef2;
-  --grey-200: #dfe3e8;
-  --grey-300: #c8ced6;
-  --grey-500: #6b7685;
-  --grey-600: #535e6c;
-  --grey-800: #273140;
-  --ink: #18212d;
+  --grey-25: #fafbfd;
+  --grey-50: #f5f8fc;
+  --grey-100: #e9eef5;
+  --grey-200: #dce3ec;
+  --grey-300: #c5cfdc;
+  --grey-500: #63718a;
+  --grey-600: #4c5a72;
+  --grey-800: #23344f;
+  --ink: #172b4d;
 
   // Semantic
   --color-bg: var(--white);
@@ -40,7 +44,7 @@
   --color-warning-bg: #fdf3e1;
   --color-info: #1d4f91;
   --color-info-bg: #e8f0fb;
-  --focus-ring: 0 0 0 3px rgba(176, 141, 87, 0.45);
+  --focus-ring: 0 0 0 3px rgba(245, 185, 0, 0.55);
 
   // Typography
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -82,11 +86,11 @@
   --radius-lg: 16px;
   --radius-xl: 24px;
   --radius-pill: 999px;
-  --shadow-sm: 0 1px 2px rgba(11, 37, 69, 0.05), 0 1px 3px rgba(11, 37, 69, 0.04);
-  --shadow: 0 4px 14px -4px rgba(11, 37, 69, 0.1), 0 2px 4px -2px rgba(11, 37, 69, 0.05);
-  --shadow-lg: 0 22px 44px -18px rgba(11, 37, 69, 0.24), 0 6px 12px -6px rgba(11, 37, 69, 0.08);
-  --shadow-gold: 0 10px 24px -10px rgba(176, 141, 87, 0.55);
-  --gradient-navy: linear-gradient(135deg, #0b2545 0%, #0f2f57 55%, #13315c 100%);
+  --shadow-sm: 0 1px 2px rgba(9, 43, 92, 0.05), 0 1px 3px rgba(9, 43, 92, 0.04);
+  --shadow: 0 4px 14px -4px rgba(9, 43, 92, 0.1), 0 2px 4px -2px rgba(9, 43, 92, 0.05);
+  --shadow-lg: 0 22px 44px -18px rgba(9, 43, 92, 0.24), 0 6px 12px -6px rgba(9, 43, 92, 0.08);
+  --shadow-gold: 0 10px 24px -10px rgba(245, 185, 0, 0.55);
+  --gradient-navy: linear-gradient(135deg, #092b5c 0%, #0c3670 55%, #0f4a85 100%);
   --hairline-light: rgba(255, 255, 255, 0.12);
 
   --ease: cubic-bezier(0.2, 0.6, 0.2, 1);

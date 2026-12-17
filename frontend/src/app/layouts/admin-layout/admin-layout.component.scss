@@ -17,7 +17,7 @@ $sidebar-w: 248px;
     position: fixed;
     inset: 0;
     z-index: 140;
-    background: rgba(6, 20, 39, 0.45);
+    background: rgba(6, 30, 66, 0.45);
     @media (min-width: 1024px) { display: none; }
   }
 }
@@ -70,7 +70,7 @@ $sidebar-w: 248px;
 
       &:hover { background: rgba(255, 255, 255, 0.06); color: var(--white); }
       &.is-active {
-        background: rgba(176, 141, 87, 0.16);
+        background: rgba(245, 185, 0, 0.16);
         color: var(--white);
         app-icon { color: var(--gold-300); }
       }

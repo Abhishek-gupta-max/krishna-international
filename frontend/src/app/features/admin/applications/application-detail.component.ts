@@ -10,7 +10,7 @@ import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmService } from '../../../shared/components/confirm-dialog/confirm.service';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { FileSizePipe, LabelPipe } from '../../../shared/pipes/labels.pipes';
-import { downloadCv } from './cv-download';
+import { downloadCv, downloadPassport } from './cv-download';
 
 @Component({
   selector: 'app-application-detail',
@@ -45,9 +45,13 @@ import { downloadCv } from './cv-download';
                 <dl class="detail-list">
                   <div><dt>Full name</dt><dd>{{ a.candidate.fullName }}</dd></div>
                   <div><dt>Mobile</dt><dd><a [href]="'tel:' + a.candidate.mobile">{{ a.candidate.mobile }}</a></dd></div>
+                  <div><dt>WhatsApp</dt><dd>{{ a.candidate.whatsapp || '—' }}</dd></div>
                   <div><dt>Email</dt><dd><a [href]="'mailto:' + a.candidate.email">{{ a.candidate.email }}</a></dd></div>
+                  <div><dt>Date of birth</dt><dd>{{ a.candidate.dateOfBirth ? (a.candidate.dateOfBirth | date: 'd MMM y') : '—' }}</dd></div>
+                  <div><dt>Gender</dt><dd>{{ a.candidate.gender ? (a.candidate.gender | label) : '—' }}</dd></div>
                   <div><dt>Qualification</dt><dd>{{ a.candidate.qualification }}</dd></div>
                   <div><dt>Experience</dt><dd>{{ a.candidate.experienceYears }} years</dd></div>
+                  <div><dt>Current country</dt><dd>{{ a.candidate.currentCountry || '—' }}</dd></div>
                   <div><dt>Current location</dt><dd>{{ a.candidate.currentLocation || '—' }}</dd></div>
                   <div><dt>Preferred country</dt><dd>{{ a.candidate.preferredCountry }}</dd></div>
                   <div><dt>Preferred category</dt><dd>{{ a.candidate.preferredCategory }}</dd></div>
@@ -79,6 +83,21 @@ import { downloadCv } from './cv-download';
                   <button type="button" class="btn btn--block" (click)="download()"><app-icon name="download" [size]="18" /> Download CV</button>
                 } @else {
                   <p class="muted" style="margin: 0">No CV was uploaded.</p>
+                }
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel__head"><h2>Passport copy</h2></div>
+              <div class="panel__body">
+                @if (a.candidate.hasPassport) {
+                  <div class="cv">
+                    <app-icon name="file" [size]="28" />
+                    <div><strong>{{ a.candidate.passportOriginalName }}</strong></div>
+                  </div>
+                  <button type="button" class="btn btn--outline btn--block" (click)="downloadPassport()"><app-icon name="download" [size]="18" /> Download passport</button>
+                } @else {
+                  <p class="muted" style="margin: 0">No passport copy was uploaded.</p>
                 }
               </div>
             </section>
@@ -135,11 +154,11 @@ export class ApplicationDetailComponent implements OnInit {
 
   readonly id = input.required<string>();
 
-  protected readonly statuses: ApplicationStatus[] = ['new', 'reviewed', 'shortlisted', 'rejected', 'hired'];
+  protected readonly statuses: ApplicationStatus[] = ['pending', 'under_review', 'shortlisted', 'selected', 'rejected'];
   protected readonly app = signal<Application | null>(null);
   protected readonly error = signal<string | null>(null);
   protected readonly saving = signal(false);
-  protected readonly status = new FormControl<ApplicationStatus>('new', { nonNullable: true });
+  protected readonly status = new FormControl<ApplicationStatus>('pending', { nonNullable: true });
   protected readonly notes = new FormControl('', { nonNullable: true });
 
   ngOnInit(): void {
@@ -173,6 +192,11 @@ export class ApplicationDetailComponent implements OnInit {
     const a = this.app();
     if (a) downloadCv(this.api, this.toast, a);
   }
+  downloadPassport(): void {
+    const a = this.app();
+    if (a) downloadPassport(this.api, this.toast, a);
+  }
+
 
   async remove(): Promise<void> {
     const ok = await this.confirm.ask({
