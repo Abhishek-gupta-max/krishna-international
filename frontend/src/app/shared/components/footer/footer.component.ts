@@ -143,7 +143,13 @@ import { RcNumberComponent } from '../rc-number/rc-number.component';
 
       <div class="footer__bottom">
         <div class="container footer__bottom-inner">
-          <p>© {{ year }} {{ s.company_name }}. All rights reserved.</p>
+          <div class="footer__legal">
+            <p>© {{ year }} {{ s.company_name }}. All rights reserved.</p>
+            <p class="footer__credit">
+              Website developed by
+              <a href="https://ajlegalconsultant.in/services/business-website" target="_blank" rel="noopener">Aj Legal Consultant (I) Private Limited</a>
+            </p>
+          </div>
           <p class="footer__bottom-reg">
             @if (s.mea_rc_number) {
               MEA RC No. <app-rc-number [value]="s.mea_rc_number" /> ·
@@ -276,6 +282,9 @@ import { RcNumberComponent } from '../rc-number/rc-number.component';
       font-size: var(--fs-xs); font-weight: 600; color: rgba(255,255,255,.8); cursor: pointer;
       transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease);
     }
+    .footer__legal { display: grid; gap: 4px; }
+    .footer .footer__credit a { color: var(--gold-300); font-weight: 600; }
+    .footer .footer__credit a:hover { color: #fff; text-decoration: underline; }
     .footer__top-arrow { display: inline-flex; transform: rotate(-90deg); }
     .footer__top:hover { background: var(--gold-500); border-color: var(--gold-500); color: var(--navy-950); }
     @media (max-width: 767.98px) {
