@@ -53,7 +53,7 @@ import { RcNumberComponent } from '../rc-number/rc-number.component';
           <div class="footer__reg">
             <app-icon name="shield" [size]="18" />
             @if (s.mea_rc_number) {
-              <span>Approved by MEA · Recruiting Agent · RC No. <app-rc-number [value]="s.mea_rc_number" /></span>
+              <span>Approved by Ministry of External Affairs · Recruiting Agent · RC No. <app-rc-number [value]="s.mea_rc_number" /></span>
             } @else {
               <span>Registered establishment · Reg. No. {{ s.registration_number }}</span>
             }

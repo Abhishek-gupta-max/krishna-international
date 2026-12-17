@@ -132,7 +132,7 @@ import { RevealDirective } from '../../shared/directives/reveal.directive';
             <div class="reg-band">
               <span class="reg-band__icon"><app-icon name="shield" [size]="24" /></span>
               <div>
-                <p class="reg-band__label">Approved by MEA · RC No.</p>
+                <p class="reg-band__label">Approved by Ministry of External Affairs · RC No.</p>
                 <p class="reg-band__rc"><app-rc-number [value]="s.mea_rc_number" /></p>
                 <p class="reg-band__sub">{{ s.mea_rc_authority }}</p>
               </div>

@@ -5,16 +5,19 @@
       <li>
         <a [href]="site.phoneHref()"><app-icon name="phone" [size]="14" />{{ s.phone_primary }}</a>
       </li>
-      <li class="hide-sm">
+      <li class="hide-sm" [class.hide-lg]="!!s.mea_rc_number">
         <a [href]="'mailto:' + s.email"><app-icon name="mail" [size]="14" />{{ s.email }}</a>
       </li>
-      <li class="hide-md">
-        <span><app-icon name="pin" [size]="14" />Kudaghat, Gorakhpur, Uttar Pradesh</span>
-      </li>
+      <!-- Address shown here only when the longer MEA approval line is not, to keep the bar on one line -->
+      @if (!s.mea_rc_number) {
+        <li class="hide-md">
+          <span><app-icon name="pin" [size]="14" />Kudaghat, Gorakhpur, Uttar Pradesh</span>
+        </li>
+      }
     </ul>
     <p class="topbar__reg hide-sm">
       @if (s.mea_rc_number) {
-        <span class="topbar__mea">Approved by MEA</span> RC No. {{ s.mea_rc_number }}
+        <span class="topbar__mea">Approved by Ministry of External Affairs</span> RC No. {{ s.mea_rc_number }}
       } @else {
         Reg. No. {{ s.registration_number }}
       }

@@ -53,7 +53,7 @@
       @if (s.mea_rc_number) {
         <p class="hero__approved">
           <app-icon name="shield" [size]="16" />
-          <span><strong>Approved by MEA</strong> · <span class="hero__approved-long">Ministry of External Affairs, </span>Govt. of India</span>
+          <span><strong>Approved by Ministry of External Affairs</strong><span class="hero__approved-long"> · Govt. of India</span></span>
         </p>
       }
       <p class="hero__eyebrow"><span class="hero__dot" aria-hidden="true"></span>Manpower Recruitment · Gorakhpur, India</p>
@@ -75,7 +75,7 @@
       <span class="facts__icon"><app-icon name="shield" [size]="22" /></span>
       <div>
         @if (s.mea_rc_number) {
-          <dt>Approved by MEA · RC No.</dt>
+          <dt>Approved by Ministry of External Affairs · RC No.</dt>
           <dd><app-rc-number [value]="s.mea_rc_number" /></dd>
         } @else {
           <dt>Registration</dt>
@@ -118,7 +118,7 @@
         <app-icon name="shield" [size]="22" />
         <div>
           @if (s.mea_rc_number) {
-            <strong>Approved by MEA, Govt. of India</strong>
+            <strong>Approved by Ministry of External Affairs, Govt. of India</strong>
             <span>Recruiting Agent · RC No. <app-rc-number [value]="s.mea_rc_number" /></span>
             @if (s.mea_rc_document_url) {
               <a class="about-badge__link" [href]="s.mea_rc_document_url" target="_blank" rel="noopener">View certificate <app-icon name="external" [size]="14" /></a>
@@ -151,7 +151,7 @@
   <section class="section section--alt" aria-labelledby="cert-title">
     <div class="container cert-section">
       <div class="section-head section-head--center">
-        <p class="eyebrow">Approved by MEA</p>
+        <p class="eyebrow">Approved by Ministry of External Affairs</p>
         <h2 id="cert-title">Our registration certificate</h2>
         <p>Issued by the Ministry of External Affairs, Government of India.</p>
       </div>
