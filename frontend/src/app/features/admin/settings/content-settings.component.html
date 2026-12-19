@@ -21,6 +21,14 @@
             <label class="label" for="c-hero-sub">Introduction<span class="req">*</span></label>
             <textarea id="c-hero-sub" class="textarea" rows="3" formControlName="hero_subtitle"></textarea>
           </div>
+          <div class="field">
+            <label class="label" for="c-hero-video">Background video link<span class="opt">(optional)</span></label>
+            <input id="c-hero-video" class="input" formControlName="hero_video_url" placeholder="https://… .mp4" />
+            <span class="hint">Leave blank to use the built-in video. To use your own, paste an https link to an MP4 file (muted, 15–30 seconds, under about 5 MB).</span>
+            @if (form.controls.hero_video_url.invalid) {
+              <span class="error-text">The link must start with https://</span>
+            }
+          </div>
         </div>
       </section>
 

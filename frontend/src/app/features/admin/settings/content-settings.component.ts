@@ -35,6 +35,7 @@ export class ContentSettingsComponent implements OnInit {
   protected readonly form = this.fb.nonNullable.group({
     hero_title: ['', [Validators.required, Validators.maxLength(120)]],
     hero_subtitle: ['', [Validators.required, Validators.maxLength(400)]],
+    hero_video_url: ['', [Validators.maxLength(500), Validators.pattern(/^(https:\/\/\S+)?$/)]],
     about_summary: ['', [Validators.required, Validators.maxLength(600)]],
     about_body: [''],
     vision: [''],
@@ -78,6 +79,7 @@ export class ContentSettingsComponent implements OnInit {
     this.form.patchValue({
       hero_title: str(c['hero_title']?.value),
       hero_subtitle: str(c['hero_subtitle']?.value),
+      hero_video_url: str(c['hero_video_url']?.value),
       about_summary: str(c['about_summary']?.value),
       about_body: str(c['about_body']?.value),
       vision: str(c['vision']?.value),

@@ -34,9 +34,9 @@ const FALLBACK: SiteSettings = {
   instagram_url: 'https://www.instagram.com/krishnainternational_gkp/',
   linkedin_url: '',
   youtube_url: 'https://www.youtube.com/@krishnainternationalgkp',
-  hero_title: 'Connecting Global Employers with Skilled Talent',
-  hero_subtitle:
-    'Krishna International Overseas Services sources, screens and prepares skilled and semi-skilled workers from India for employers abroad — with clear communication at every step for both the employer and the candidate.',
+  hero_title: 'Connecting Global Talent with Global Opportunities',
+  hero_subtitle: 'Your Trusted Partner for International Manpower Recruitment.',
+  hero_video_url: '',
   about_summary:
     'Based in Gorakhpur, Uttar Pradesh, Krishna International Overseas Services is a manpower supply firm that helps employers find dependable workers and helps job seekers find genuine employment opportunities.',
   about_body: '',

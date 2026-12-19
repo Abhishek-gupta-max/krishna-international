@@ -189,6 +189,7 @@ export interface SiteSettings {
   youtube_url: string;
   hero_title: string;
   hero_subtitle: string;
+  hero_video_url: string;
   about_summary: string;
   about_body: string;
   vision: string;

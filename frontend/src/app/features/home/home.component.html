@@ -21,7 +21,22 @@
     }
   </div>
 
-  <div class="container hero__controls" (mouseenter)="pause()" (mouseleave)="resume()" (focusin)="pause()" (focusout)="resume()">
+  <!-- Cinematic background video (loads after the page; the slider above is its poster/fallback) -->
+  <video
+    #heroVideo
+    class="hero__video"
+    [class.is-playing]="videoPlaying()"
+    muted
+    loop
+    playsinline
+    preload="none"
+    disablepictureinpicture
+    aria-hidden="true"
+    tabindex="-1"
+    poster="assets/images/hero-workforce-1600.webp"
+  ></video>
+
+  <div class="container hero__controls" [class.is-hidden]="videoPlaying()" (mouseenter)="pause()" (mouseleave)="resume()" (focusin)="pause()" (focusout)="resume()">
     <span class="hero__caption" aria-live="polite">
       <span class="hero__caption-num">{{ pad(current() + 1) }} / {{ pad(slides.length) }}</span>
       {{ slides[current()].caption }}
@@ -60,7 +75,7 @@
       <h1 id="hero-title">{{ s.hero_title }}</h1>
       <p class="hero__lead">{{ s.hero_subtitle }}</p>
       <div class="btn-row hero__actions">
-        <a routerLink="/jobs" class="btn btn--gold btn--lg">Explore Opportunities <app-icon name="arrow" [size]="18" /></a>
+        <a routerLink="/jobs" class="btn btn--gold btn--lg">Apply for Jobs <app-icon name="arrow" [size]="18" /></a>
         <a routerLink="/employers" class="btn btn--outline-light btn--lg">Hire Manpower</a>
         <a routerLink="/contact" class="hero__link">Contact Us <span class="hero__arrow"><app-icon name="arrow" [size]="16" /></span></a>
       </div>
@@ -191,52 +206,34 @@
   </div>
 </section>
 
-<!-- ============ Sectors ============ -->
+<!-- ============ Industries We Serve ============ -->
 <section class="section" aria-labelledby="sectors-title">
-  <div class="container split split--top">
-    <div appReveal>
-      <p class="eyebrow">Industry sectors</p>
-      <h2 id="sectors-title">Workers for the industries that build and run economies</h2>
-      <p class="lead">Each sector has its own skills, certifications and working conditions. We screen candidates against the realities of the job, not just the job title.</p>
-      <div class="media-frame media-frame--16x9 sectors__img">
-        <img src="assets/images/sector-logistics-800.webp" alt="Large warehouse with stocked shelving" loading="lazy" width="800" height="533" />
-      </div>
-    </div>
-    <ol class="sectors" appReveal>
-      @for (sec of sectors; track sec.name; let i = $index) {
-        <li>
-          <span class="sectors__num">{{ pad(i + 1) }}</span>
-          <div>
-            <h3>{{ sec.name }}</h3>
-            <p>{{ sec.note }}</p>
-          </div>
-        </li>
-      }
-    </ol>
-  </div>
-</section>
-
-<!-- ============ Process ============ -->
-<section class="section section--navy process-section" aria-labelledby="process-title">
   <div class="container">
-    <div class="section-head section-head--center">
-      <p class="eyebrow">How it works</p>
-      <h2 id="process-title">Our recruitment process</h2>
-      <p>A clear sequence of steps, so employers and candidates always know what happens next.</p>
+    <div class="section-head section-head--split">
+      <div>
+        <p class="eyebrow">Industries we serve</p>
+        <h2 id="sectors-title">Workers for the industries that build and run economies</h2>
+        <p>Each sector has its own skills, certifications and working conditions. We screen candidates against the realities of the job, not just the job title.</p>
+      </div>
+      <a routerLink="/services" class="link-arrow">Our services <app-icon name="arrow" /></a>
     </div>
-    <ol class="timeline">
-      @for (step of steps; track step.title; let i = $index) {
-        <li class="timeline__step" appReveal>
-          <span class="timeline__num" aria-hidden="true">{{ pad(i + 1) }}</span>
-          <div class="timeline__body">
-            <span class="timeline__icon"><app-icon [name]="processIcons[step.title] || 'check'" [size]="20" /></span>
-            <span class="timeline__label">Step {{ i + 1 }}</span>
-            <h3>{{ step.title }}</h3>
-            <p>{{ step.text }}</p>
+    <ul class="industries">
+      @for (ind of industries; track ind.name) {
+        <li class="industry" appReveal>
+          <img [src]="'assets/images/' + ind.image + '-800.webp'" [alt]="ind.alt" loading="lazy" width="800" height="533" />
+          <div class="industry__body">
+            <h3>{{ ind.name }}</h3>
+            <p>{{ ind.text }}</p>
           </div>
         </li>
       }
-    </ol>
+    </ul>
+    <p class="industries__more">
+      Also recruiting for:
+      @for (o of otherSectors; track o) {
+        <span class="chip">{{ o }}</span>
+      }
+    </p>
   </div>
 </section>
 
@@ -261,6 +258,30 @@
         </div>
       }
     </div>
+  </div>
+</section>
+
+<!-- ============ Process ============ -->
+<section class="section section--navy process-section" aria-labelledby="process-title">
+  <div class="container">
+    <div class="section-head section-head--center">
+      <p class="eyebrow">How it works</p>
+      <h2 id="process-title">Our recruitment process</h2>
+      <p>A clear sequence of steps, so employers and candidates always know what happens next.</p>
+    </div>
+    <ol class="timeline">
+      @for (step of steps; track step.title; let i = $index) {
+        <li class="timeline__step" appReveal>
+          <span class="timeline__num" aria-hidden="true">{{ pad(i + 1) }}</span>
+          <div class="timeline__body">
+            <span class="timeline__icon"><app-icon [name]="processIcons[step.title] || 'check'" [size]="20" /></span>
+            <span class="timeline__label">Step {{ i + 1 }}</span>
+            <h3>{{ step.title }}</h3>
+            <p>{{ step.text }}</p>
+          </div>
+        </li>
+      }
+    </ol>
   </div>
 </section>
 

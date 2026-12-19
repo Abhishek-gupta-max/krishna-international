@@ -74,7 +74,7 @@ async function update(settings, adminId) {
       throw ApiError.unprocessable('WhatsApp number must be digits only, including country code (e.g. 919871962867).');
     }
   }
-  for (const key of ['facebook_url', 'instagram_url', 'linkedin_url', 'youtube_url']) {
+  for (const key of ['facebook_url', 'instagram_url', 'linkedin_url', 'youtube_url', 'hero_video_url']) {
     const v = settings[key];
     if (v && !/^https:\/\/[^\s]+$/.test(v)) throw ApiError.unprocessable(`${key.replace('_url', '')} link must start with https://`);
   }

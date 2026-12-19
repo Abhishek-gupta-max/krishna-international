@@ -167,12 +167,12 @@ export const SECTORS = [
 ];
 
 export const PROCESS_STEPS = [
-  { title: 'Requirement', text: 'The employer shares the trades, numbers, experience, salary and terms required.' },
-  { title: 'Sourcing', text: 'We advertise the vacancy and search our candidate database and local network.' },
-  { title: 'Screening', text: 'Experience, documents and suitability are checked before a profile is shortlisted.' },
-  { title: 'Interview & assessment', text: 'Interviews and trade tests are arranged in person or online with the employer.' },
-  { title: 'Selection & documentation', text: 'Selected candidates are guided through offer acceptance and the paperwork required.' },
-  { title: 'Joining & follow-up', text: 'We stay in touch with the candidate and employer until the worker has joined.' },
+  { title: 'Registration', text: 'Candidates register with their details and CV; employers share the trades, numbers, experience and terms they need.' },
+  { title: 'Screening', text: 'Experience, qualifications and documents are checked against the job before a profile is shortlisted.' },
+  { title: 'Interview', text: 'Interviews and trade tests are arranged in person or online with the employer.' },
+  { title: 'Documentation', text: 'Shortlisted candidates provide and verify their passport, certificates and other documents the employer requires.' },
+  { title: 'Final Selection', text: 'The employer confirms the final selection, and the offer and terms are explained to the candidate before they accept.' },
+  { title: 'Deployment', text: 'Selected candidates are guided through the travel arrangements, and we stay in touch until they have joined.' },
 ];
 
 export const WHY_CHOOSE_US = [
@@ -208,10 +208,22 @@ export const WHY_ICONS: Record<string, string> = {
 
 /** Presentation only: icon for each recruitment process step (keyed by title). */
 export const PROCESS_ICONS: Record<string, string> = {
-  Requirement: 'file',
-  Sourcing: 'search',
-  Screening: 'file-check',
-  'Interview & assessment': 'users',
-  'Selection & documentation': 'award',
-  'Joining & follow-up': 'handshake',
+  Registration: 'file',
+  Screening: 'search',
+  Interview: 'users',
+  Documentation: 'file-check',
+  'Final Selection': 'award',
+  Deployment: 'globe',
 };
+
+/** Presentation only: image cards for the main industries (text matches SECTORS). */
+export const INDUSTRY_CARDS = [
+  { name: 'Construction', image: 'service-construction', text: 'Site trades, finishing works and supervisors for building and infrastructure projects.', alt: 'Construction workers on a building site' },
+  { name: 'Healthcare', image: 'service-healthcare', text: 'Care and patient support staff for hospitals, clinics and care facilities.', alt: 'Hospital reception area' },
+  { name: 'Hospitality', image: 'service-hospitality', text: 'Kitchen, service and housekeeping staff for hotels, restaurants and catering.', alt: 'Hotel resort with a pool' },
+  { name: 'Oil & Gas', image: 'service-industrial', text: 'Technicians, fitters and maintenance crews for plants and energy projects.', alt: 'Industrial plant pipework and machinery' },
+  { name: 'Engineering', image: 'service-skilled', text: 'Engineers, MEP technicians, electricians and draughtsmen for projects and maintenance.', alt: 'Electrician in a hard hat working on a panel' },
+  { name: 'Manufacturing', image: 'service-technical', text: 'Machine operators, production and quality staff for factories and plants.', alt: 'Technician working at factory automation equipment' },
+];
+/** Other sectors we also recruit for (shown as chips under the cards). */
+export const OTHER_SECTORS = ['Logistics & Warehousing', 'Facility Management'];

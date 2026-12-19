@@ -37,14 +37,10 @@ module.exports = [
   { key: 'youtube_url', value: 'https://www.youtube.com/@krishnainternationalgkp', group: 'social' },
 
   // ---- Editable content ----
-  { key: 'hero_title', value: 'Connecting Global Employers with Skilled Talent', group: 'content' },
-  {
-    key: 'hero_subtitle',
-    value:
-      'Krishna International Overseas Services sources, screens and prepares skilled and semi-skilled workers from India for employers abroad — with clear communication at every step for both the employer and the candidate.',
-    group: 'content',
-    type: 'text',
-  },
+  { key: 'hero_title', value: 'Connecting Global Talent with Global Opportunities', group: 'content' },
+  { key: 'hero_subtitle', value: 'Your Trusted Partner for International Manpower Recruitment.', group: 'content' },
+  // Optional https link to the hero background video. Empty = the built-in montage (assets/videos/hero-montage.mp4).
+  { key: 'hero_video_url', value: '', group: 'content' },
   {
     key: 'about_summary',
     value:

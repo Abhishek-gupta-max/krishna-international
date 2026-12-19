@@ -33,8 +33,25 @@
     }
   }
 
+  // Background video: hidden until it is really playing, then fades in over the slider.
+  &__video {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 1.2s var(--ease);
+    pointer-events: none;
+
+    &.is-playing { opacity: 1; }
+  }
+
   // Caption + arrows + dots, bottom of the hero (clear of the facts card)
   &__controls {
+    &.is-hidden { display: none !important; }
+
     position: absolute;
     left: 0;
     right: 0;
@@ -388,48 +405,6 @@
     h3 { font-size: 1.0625rem; margin-bottom: var(--sp-2); }
     p { flex: 1; font-size: var(--fs-sm); color: var(--color-text-muted); line-height: 1.6; }
   }
-}
-
-// ---------- Sectors ----------
-.sectors__img { margin-top: var(--sp-6); box-shadow: var(--shadow); }
-
-.sectors {
-  display: grid;
-  gap: var(--sp-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  @media (min-width: 640px) { grid-template-columns: 1fr 1fr; }
-
-  li {
-    display: grid;
-    grid-template-columns: 40px 1fr;
-    gap: var(--sp-3);
-    padding: var(--sp-4) var(--sp-4) var(--sp-4) var(--sp-4);
-    border: 1px solid var(--grey-100);
-    border-radius: var(--radius);
-    background: var(--white);
-    transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
-
-    &:hover { border-color: var(--gold-300); box-shadow: var(--shadow); transform: translateY(-2px); }
-  }
-
-  &__num {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    background: var(--gold-100);
-    font-size: var(--fs-sm);
-    font-weight: 700;
-    color: var(--gold-600);
-  }
-
-  h3 { margin-bottom: 4px; font-size: var(--fs-base); }
-  p { margin: 0; font-size: var(--fs-sm); color: var(--color-text-muted); }
 }
 
 // ---------- Process timeline ----------
@@ -901,4 +876,103 @@
     transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease), transform var(--dur) var(--ease);
     &:hover { border-color: var(--teal-500); background: var(--teal-100); color: var(--teal-600); transform: translateY(-1px); }
   }
+}
+
+// ---------- Industries we serve (image cards) ----------
+.industries {
+  display: grid;
+  gap: var(--sp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}
+
+.industry {
+  position: relative;
+  isolation: isolate;
+  min-height: 300px;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--navy-900);
+  box-shadow: var(--shadow);
+  transition: transform var(--dur-slow) var(--ease), box-shadow var(--dur-slow) var(--ease);
+
+  img {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 900ms var(--ease);
+  }
+
+  // Readable text over any photo
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgba(6, 30, 66, 0.05) 20%, rgba(6, 30, 66, 0.55) 55%, rgba(6, 30, 66, 0.92) 100%);
+    transition: background-color var(--dur) var(--ease);
+  }
+
+  &__body {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: var(--sp-5);
+    color: rgba(255, 255, 255, 0.85);
+
+    h3 {
+      position: relative;
+      margin: 0 0 6px;
+      padding-left: 14px;
+      color: #fff;
+      font-size: var(--fs-lg);
+
+      &::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0.2em;
+        bottom: 0.2em;
+        width: 4px;
+        border-radius: 4px;
+        background: var(--gold-500);
+      }
+    }
+    p { margin: 0; font-size: var(--fs-sm); line-height: 1.55; }
+  }
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+    img { transform: scale(1.07); }
+  }
+}
+
+.industries__more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: var(--sp-5) 0 0;
+  font-size: var(--fs-sm);
+  color: var(--grey-600);
+
+  .chip {
+    padding: 5px 12px;
+    border: 1px solid var(--grey-200);
+    border-radius: var(--radius-pill);
+    background: #fff;
+    font-weight: 600;
+    color: var(--navy-900);
+  }
+}
+
+@media (hover: none) {
+  .industry:hover { transform: none; img { transform: none; } }
 }
