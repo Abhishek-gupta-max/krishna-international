@@ -236,3 +236,21 @@
 :is(.grid, .why, .timeline, .sectors, .cta-pair, .facts) > .reveal:nth-child(4n + 2) { transition-delay: 80ms; }
 :is(.grid, .why, .timeline, .sectors, .cta-pair, .facts) > .reveal:nth-child(4n + 3) { transition-delay: 160ms; }
 :is(.grid, .why, .timeline, .sectors, .cta-pair, .facts) > .reveal:nth-child(4n + 4) { transition-delay: 240ms; }
+
+// ---------- Subtle 3D tilt (TiltDirective) and magnetic CTA (MagneticDirective) ----------
+.has-tilt {
+  transform: perspective(1000px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 450ms var(--ease), box-shadow var(--dur-slow) var(--ease);
+  will-change: transform;
+}
+.has-magnet {
+  translate: var(--mag-x, 0px) var(--mag-y, 0px);
+  transition: translate 250ms var(--ease), background-color var(--dur) var(--ease), border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .has-tilt { transform: none !important; }
+  .has-magnet { translate: none !important; }
+}
+
+.link-arrow--light { color: #fff; &:hover { color: var(--gold-300); } }

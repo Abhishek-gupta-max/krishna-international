@@ -75,8 +75,8 @@
       <h1 id="hero-title">{{ s.hero_title }}</h1>
       <p class="hero__lead">{{ s.hero_subtitle }}</p>
       <div class="btn-row hero__actions">
-        <a routerLink="/jobs" class="btn btn--gold btn--lg">Apply for Jobs <app-icon name="arrow" [size]="18" /></a>
-        <a routerLink="/employers" class="btn btn--outline-light btn--lg">Hire Manpower</a>
+        <a routerLink="/jobs" class="btn btn--gold btn--lg" appMagnetic>Apply for Jobs <app-icon name="arrow" [size]="18" /></a>
+        <a routerLink="/employers" class="btn btn--outline-light btn--lg" appMagnetic>Hire Manpower</a>
         <a routerLink="/contact" class="hero__link">Contact Us <span class="hero__arrow"><app-icon name="arrow" [size]="16" /></span></a>
       </div>
     </div>
@@ -177,8 +177,11 @@
   </section>
 }
 
-<!-- ============ Services ============ -->
-<section class="section section--soft" aria-labelledby="services-title">
+<!-- ============ Services (glass bento) ============ -->
+<section class="section svc-band" aria-labelledby="services-title">
+  <div class="svc-band__bg" aria-hidden="true">
+    <img src="assets/images/service-overseas-800.webp" alt="" loading="lazy" width="800" height="533" />
+  </div>
   <div class="container">
     <div class="section-head section-head--split">
       <div>
@@ -186,27 +189,29 @@
         <h2 id="services-title">Our recruitment services</h2>
         <p>Sourcing, screening and coordination for employers who need reliable people — across trades and industries.</p>
       </div>
-      <a routerLink="/services" class="link-arrow">All services <app-icon name="arrow" /></a>
+      <a routerLink="/services" class="link-arrow link-arrow--light">All services <app-icon name="arrow" /></a>
     </div>
-    <div class="grid grid--4">
-      @for (svc of services; track svc.slug) {
-        <a class="service card card--hover" [routerLink]="'/services'" [fragment]="svc.slug" appReveal>
-          <div class="media-frame media-frame--3x2 service__img">
-            <img [src]="'assets/images/' + svc.image + '-800.webp'" alt="" loading="lazy" width="800" height="533" />
-          </div>
-          <span class="service__icon"><app-icon [name]="serviceIcons[svc.slug] || 'briefcase'" [size]="22" /></span>
-          <div class="service__body">
-            <h3>{{ svc.title }}</h3>
-            <p>{{ svc.summary }}</p>
-            <span class="link-arrow">Learn more <app-icon name="arrow" /></span>
-          </div>
-        </a>
+
+    <ul class="svc-bento">
+      @for (svc of services; track svc.slug; let i = $index) {
+        <li class="svc-bento__item" [class.svc-bento__item--feature]="i === 0" [class.svc-bento__item--wide]="i === services.length - 1" appReveal>
+          <a class="svc" [class.svc--feature]="i === 0" [routerLink]="'/services'" [fragment]="svc.slug">
+            <img class="svc__img" [src]="'assets/images/' + svc.image + '-800.webp'" alt="" loading="lazy" decoding="async" width="800" height="533" />
+            <span class="svc__icon"><app-icon [name]="serviceIcons[svc.slug] || 'briefcase'" [size]="i === 0 ? 26 : 22" /></span>
+            <span class="svc__body">
+              <span class="svc__num">{{ pad(i + 1) }}</span>
+              <h3>{{ svc.title }}</h3>
+              <p>{{ svc.summary }}</p>
+            </span>
+            <span class="svc__go" aria-hidden="true"><app-icon name="arrow" [size]="18" /></span>
+          </a>
+        </li>
       }
-    </div>
+    </ul>
   </div>
 </section>
 
-<!-- ============ Industries We Serve ============ -->
+<!-- ============ Industries We Serve (bento) ============ -->
 <section class="section" aria-labelledby="sectors-title">
   <div class="container">
     <div class="section-head section-head--split">
@@ -217,14 +222,18 @@
       </div>
       <a routerLink="/services" class="link-arrow">Our services <app-icon name="arrow" /></a>
     </div>
-    <ul class="industries">
-      @for (ind of industries; track ind.name) {
-        <li class="industry" appReveal>
-          <img [src]="'assets/images/' + ind.image + '-800.webp'" [alt]="ind.alt" loading="lazy" width="800" height="533" />
-          <div class="industry__body">
-            <h3>{{ ind.name }}</h3>
-            <p>{{ ind.text }}</p>
-          </div>
+    <ul class="ind-bento">
+      @for (ind of industries; track ind.name; let i = $index) {
+        <li class="ind-bento__item" appReveal>
+          <article class="ind" appTilt="5">
+            <img [src]="'assets/images/' + ind.image + (i === 0 ? '-1600' : '-800') + '.webp'" [alt]="ind.alt" loading="lazy" width="800" height="533" />
+            <span class="ind__icon"><app-icon [name]="industryIcons[ind.name] || 'briefcase'" [size]="22" /></span>
+            <div class="ind__body">
+              <span class="ind__num">{{ pad(i + 1) }}</span>
+              <h3>{{ ind.name }}</h3>
+              <p>{{ ind.text }}</p>
+            </div>
+          </article>
         </li>
       }
     </ul>
@@ -237,27 +246,44 @@
   </div>
 </section>
 
-<!-- ============ Why choose us ============ -->
-<section class="section" aria-labelledby="why-title">
-  <div class="container why-layout">
-    <div class="why__intro" appReveal>
-      <p class="eyebrow">Why choose us</p>
-      <h2 id="why-title">Recruitment handled with care and accountability</h2>
-      <p class="lead">We aim to earn trust the straightforward way — by doing what we say and keeping employers and candidates informed.</p>
-      <div class="btn-row">
-        <a routerLink="/employers" class="btn">Share a requirement</a>
-        <a routerLink="/candidates" class="btn btn--outline">Register as candidate</a>
+<!-- ============ Why choose us (bento with verified figures only) ============ -->
+<section class="section section--soft" aria-labelledby="why-title">
+  <div class="container">
+    <div class="why-bento">
+      <div class="why-bento__intro" appReveal>
+        <p class="eyebrow">Why choose us</p>
+        <h2 id="why-title">Recruitment handled with care and accountability</h2>
+        <p>We aim to earn trust the straightforward way — by doing what we say and keeping employers and candidates informed.</p>
+        <div class="btn-row">
+          <a routerLink="/employers" class="btn btn--gold" appMagnetic>Share a requirement</a>
+          <a routerLink="/candidates" class="btn btn--outline-light" appMagnetic>Register as candidate</a>
+        </div>
       </div>
-    </div>
-    <div class="why">
-      @for (r of reasons; track r.title) {
-        <div class="why__item" appReveal>
-          <span class="why__icon"><app-icon [name]="whyIcons[r.title] || 'check'" [size]="22" /></span>
-          <h3>{{ r.title }}</h3>
-          <p>{{ r.text }}</p>
+      @for (st of stats(); track st.label) {
+        <div class="stat has-photo" [class.stat--gold]="st.tone === 'gold'" appReveal>
+          <img class="card-photo" [src]="'assets/images/' + st.image + '-800.webp'" alt="" loading="lazy" decoding="async" width="800" height="533" />
+          <span class="card-shade" aria-hidden="true"></span>
+          <span class="stat__icon"><app-icon [name]="st.icon" [size]="20" /></span>
+          <span class="stat__value">{{ st.value }}</span>
+          <span class="stat__label">{{ st.label }}</span>
+          <span class="stat__note">{{ st.note }}</span>
         </div>
       }
     </div>
+
+    <ul class="why-grid">
+      @for (r of reasons; track r.title) {
+        <li class="why-card has-photo" appReveal>
+          <img class="card-photo" [src]="'assets/images/' + (whyImages[r.title] || 'about-interview') + '-800.webp'" alt="" loading="lazy" decoding="async" width="800" height="533" />
+          <span class="card-shade" aria-hidden="true"></span>
+          <span class="why-card__icon"><app-icon [name]="whyIcons[r.title] || 'check'" [size]="22" /></span>
+          <div>
+            <h3>{{ r.title }}</h3>
+            <p>{{ r.text }}</p>
+          </div>
+        </li>
+      }
+    </ul>
   </div>
 </section>
 
@@ -269,11 +295,13 @@
       <h2 id="process-title">Our recruitment process</h2>
       <p>A clear sequence of steps, so employers and candidates always know what happens next.</p>
     </div>
-    <ol class="timeline">
+    <ol class="timeline" appReveal>
       @for (step of steps; track step.title; let i = $index) {
-        <li class="timeline__step" appReveal>
+        <li class="timeline__step" tabindex="0">
           <span class="timeline__num" aria-hidden="true">{{ pad(i + 1) }}</span>
-          <div class="timeline__body">
+          <div class="timeline__body has-photo">
+            <img class="card-photo" [src]="'assets/images/' + (processImages[step.title] || 'service-overseas') + '-800.webp'" alt="" loading="lazy" decoding="async" width="800" height="533" />
+            <span class="card-shade" aria-hidden="true"></span>
             <span class="timeline__icon"><app-icon [name]="processIcons[step.title] || 'check'" [size]="20" /></span>
             <span class="timeline__label">Step {{ i + 1 }}</span>
             <h3>{{ step.title }}</h3>
@@ -298,13 +326,35 @@
         <a routerLink="/jobs" class="link-arrow">All openings <app-icon name="arrow" /></a>
       </div>
 
-      @if (hiringCountries().length) {
-        <div class="countries" aria-label="Countries with openings">
-          <span class="countries__label"><app-icon name="globe" [size]="16" /> Hiring for</span>
-          @for (c of hiringCountries(); track c) {
-            <a routerLink="/jobs" [queryParams]="{ country: c }" class="countries__chip">{{ c }}</a>
+      @if (countryStats().length) {
+        <h3 class="hiring__sub"><app-icon name="globe" [size]="20" /> Hiring destinations</h3>
+        <ul class="countries-grid" aria-label="Countries with published jobs">
+          @for (c of countryStats(); track c.country) {
+            <li appReveal>
+              <a class="country" routerLink="/jobs" [queryParams]="{ country: c.country }" appTilt="4">
+                <span class="country__flag">
+                  @if (c.flag) {
+                    <img [src]="c.flag" [alt]="'Flag of ' + c.country" loading="lazy" width="320" height="213" />
+                  } @else {
+                    <app-icon name="globe" [size]="34" />
+                  }
+                </span>
+                <span class="country__body">
+                  <strong>{{ c.country }}</strong>
+                  <span class="country__counts">
+                    @if (c.current) {
+                      <span class="pill pill--current">{{ c.current }} {{ c.current === 1 ? 'opening' : 'openings' }}</span>
+                    }
+                    @if (c.upcoming) {
+                      <span class="pill pill--upcoming">{{ c.upcoming }} upcoming</span>
+                    }
+                  </span>
+                </span>
+                <span class="country__go" aria-hidden="true"><app-icon name="arrow" [size]="16" /></span>
+              </a>
+            </li>
           }
-        </div>
+        </ul>
       }
 
       @if (hiringCurrent().length) {
